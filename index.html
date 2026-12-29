@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KONYOK — นายจ้าง</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #162238;
+      --border: #24344d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-2: #10b981;
+      --success-bg: #064e3b;
+      --success-border: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Header: ถอดปุ่มสลับบทบาท (นายจ้าง / คนยก) ออกแล้ว */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(6, 78, 59, 0.55);
+      border: 1px solid var(--success-border);
+    }
+
+    .banner strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .banner p {
+      font-size: 13px;
+      color: #d1fae5;
+    }
+
+    .banner button {
+      background: none;
+      border: none;
+      color: #d1fae5;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #93c5fd;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+    }
+
+    .job-item {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+    }
+
+    .job-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      padding: 10px 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">KY</div>
+      <div>
+        <div class="brand-title">KONYOK</div>
+        <div class="brand-sub"><span class="dot"></span> ออนไลน์ · ฝั่งนายจ้าง</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" type="button" title="เสียงแจ้งเตือน" onclick="notify('เปิดเสียงแจ้งเตือนแล้ว')">🔊</button>
+      <button class="icon-btn" type="button" title="โปรไฟล์" onclick="switchTab('profile')">👤</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="banner">
+      <div>
+        <strong>พร้อมใช้งาน!</strong>
+        <p>เปิดรับทีมคนยกแล้ว กรอกรายละเอียดเพื่อสร้างงานได้ทันที</p>
+      </div>
+      <button type="button" aria-label="ปิดข้อความ" onclick="document.getElementById('statusBanner').classList.add('hidden')">×</button>
+    </div>
+
+    <!-- แท็บ 1: เรียกคนยก -->
+    <section id="tab-hire" class="card">
+      <div class="card-header">
+        <h1 class="card-title">เรียกคนยก / สร้างงานใหม่</h1>
+        <span class="pill">นายจ้าง</span>
+      </div>
+
+      <form id="jobForm" style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="jobDetail">รายละเอียดงาน</label>
+          <input id="jobDetail" type="text" placeholder="เช่น ยกตู้เย็น 2 คน" required />
+        </div>
+        <div class="field">
+          <label for="jobLocation">สถานที่รับงาน</label>
+          <input id="jobLocation" type="text" placeholder="เช่น รังสิต คลอง 1" required />
+        </div>
+        <div class="field">
+          <label for="jobMap">ลิงก์ GPS (Google Maps)</label>
+          <input id="jobMap" type="url" placeholder="เช่น https://maps.app.goo.gl/..." />
+        </div>
+        <div class="field">
+          <label for="jobPay">ค่าจ้าง (บาท)</label>
+          <input id="jobPay" type="number" min="1" placeholder="เช่น 800" required />
+        </div>
+        <div class="field">
+          <label for="jobNote">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+          <textarea id="jobNote" rows="2" placeholder="ระบุชั้น ลิฟต์ หรือจุดจอดรถ"></textarea>
+        </div>
+        <button class="btn-primary" type="submit">ยืนยันเรียกคนยก</button>
+      </form>
+    </section>
+
+    <!-- แท็บ 2: งานที่ทำ -->
+    <section id="tab-active" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">งานที่กำลังดำเนินการ</h2>
+        <span class="pill" id="activeCount">0 งาน</span>
+      </div>
+      <div id="activeList" style="display: grid; gap: 10px;">
+        <p class="muted">ยังไม่มีงานที่กำลังดำเนินการ</p>
+      </div>
+    </section>
+
+    <!-- แท็บ 3: ประวัติงาน -->
+    <section id="tab-history" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">ประวัติงาน</h2>
+        <span class="pill">ทั้งหมด</span>
+      </div>
+      <div id="historyList" style="display: grid; gap: 10px;">
+        <p class="muted">ยังไม่มีประวัติงาน</p>
+      </div>
+    </section>
+
+    <!-- แท็บ 4: โปรไฟล์ -->
+    <section id="tab-profile" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">โปรไฟล์นายจ้าง</h2>
+        <span class="pill">โหมดใช้งานจริง</span>
+      </div>
+      <p class="muted">บัญชีนี้ตั้งค่าสำหรับฝั่งนายจ้างโดยเฉพาะ (ถอดปุ่มสลับบทบาททดสอบออกแล้ว)</p>
+      <div class="job-item">
+        <strong>สถานะระบบ</strong>
+        <span class="muted">พร้อมเชื่อมต่อฐานข้อมูล / ระบบล็อกอินจริง</span>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <button class="nav-btn active" data-tab="hire" onclick="switchTab('hire')">🚚<span>เรียกคนยก</span></button>
+    <button class="nav-btn" data-tab="active" onclick="switchTab('active')">⏱<span>งานที่ทำ</span></button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')">✅<span>ประวัติงาน</span></button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">👤<span>โปรไฟล์</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "konyok_employer_jobs_v1";
+    let jobs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function switchTab(tabName) {
+      document.querySelectorAll("main > section").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== "tab-" + tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+    }
+
+    function notify(msg) {
+      alert(msg);
+    }
+
+    function renderJobs() {
+      const activeList = document.getElementById("activeList");
+      const historyList = document.getElementById("historyList");
+      const activeCount = document.getElementById("activeCount");
+
+      activeCount.textContent = jobs.length + " งาน";
+
+      if (!jobs.length) {
+        activeList.innerHTML = '<p class="muted">ยังไม่มีงานที่กำลังดำเนินการ</p>';
+        historyList.innerHTML = '<p class="muted">ยังไม่มีประวัติงาน</p>';
+        return;
+      }
+
+      const markup = jobs
+        .map(
+          (job) => `
+          <div class="job-item">
+            <strong>${escapeHtml(job.detail)}</strong>
+            <div class="job-meta">
+              <span>${escapeHtml(job.location)}</span>
+              <span>${Number(job.pay).toLocaleString()} บาท</span>
+            </div>
+            ${job.note ? `<span class="muted">หมายเหตุ: ${escapeHtml(job.note)}</span>` : ""}
+          </div>
+        `
+        )
+        .join("");
+
+      activeList.innerHTML = markup;
+      historyList.innerHTML = markup;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("jobForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const job = {
+        detail: document.getElementById("jobDetail").value.trim(),
+        location: document.getElementById("jobLocation").value.trim(),
+        map: document.getElementById("jobMap").value.trim(),
+        pay: document.getElementById("jobPay").value.trim(),
+        note: document.getElementById("jobNote").value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      jobs.unshift(job);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+      e.target.reset();
+      switchTab("active");
+      renderJobs();
+      notify("สร้างงานเรียบร้อยแล้ว");
+    });
+
+    renderJobs();
+  </script>
+</body>
+</html>
