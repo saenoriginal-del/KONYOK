@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KONYOK | คนยก ออนไลน์ ทั่วประเทศ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: #0b0d11;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .map-grid-bg {
+      background-color: #0d1016;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @keyframes radarPing {
+      0% { transform: scale(0.35); opacity: 0.9; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+    .radar-ring-1 { animation: radarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .radar-ring-2 { animation: radarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite 0.65s; }
+    .radar-ring-3 { animation: radarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite 1.3s; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .route-dash { stroke-dasharray: 8 6; animation: dashFlow 1.4s linear infinite; }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-1 { animation: floatSoft 4s ease-in-out infinite; }
+    .float-2 { animation: floatSoft 4.8s ease-in-out infinite 0.5s; }
+    .float-3 { animation: floatSoft 5.2s ease-in-out infinite 1s; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideDownBanner {
+      from { transform: translateY(-16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .banner-animate { animation: slideDownBanner 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-printable, #receipt-printable * { visibility: visible; }
+      #receipt-printable {
+        position: fixed; left: 0; top: 0; width: 100%;
+        background: #ffffff !important; color: #000000 !important;
+        border: none !important; box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#0b0d11] text-white min-h-screen flex justify-center">
+
+  <!-- ==================== NOTIFICATION BANNER (TOP CENTER) ==================== -->
+  <div id="top-notif-banner" class="hidden fixed top-3 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none">
+    <div onclick="hideNotifBanner()" class="w-full max-w-sm pointer-events-auto cursor-pointer bg-[#13161c]/95 backdrop-blur-md border border-emerald-500/40 rounded-2xl p-3.5 shadow-2xl shadow-black/60 banner-animate flex items-start gap-3">
+      <span id="top-notif-icon" class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-lg shrink-0">🔔</span>
+      <div class="flex-1 min-w-0">
+        <div id="top-notif-title" class="text-xs font-bold text-white leading-snug">แจ้งเตือนใหม่</div>
+        <div id="top-notif-body" class="text-[11px] text-slate-300 leading-snug break-words">-</div>
+      </div>
+      <button type="button" onclick="event.stopPropagation(); hideNotifBanner()" aria-label="ปิดแจ้งเตือน" class="text-slate-400 hover:text-white text-lg leading-none px-1 shrink-0">&times;</button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="w-full max-w-md min-h-screen bg-[#0b0d11] sm:border-x sm:border-white/10 flex flex-col relative shadow-2xl">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 h-16 px-4 bg-[#0f1115]/95 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-2">
+      <button type="button" onclick="switchTab(state.role === 'worker' ? 'active' : 'book')" class="flex items-center gap-2 focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-white text-[#0b0d11] font-extrabold text-sm flex items-center justify-center shadow-md">KY</div>
+        <div class="flex flex-col items-start leading-tight">
+          <span class="font-bold text-base tracking-wide text-white">KONYOK</span>
+          <span class="text-[9px] text-emerald-400 font-medium flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            เชื่อมต่อแล้ว
+          </span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Quick Role Switcher for Testing -->
+        <div class="flex items-center p-0.5 rounded-full bg-[#1a1e26] border border-white/10">
+          <button type="button" id="switch-role-employer" onclick="switchRole('employer')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40 transition whitespace-nowrap">
+            นายจ้าง
+          </button>
+          <button type="button" id="switch-role-worker" onclick="switchRole('worker')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-400 border border-transparent hover:text-white transition whitespace-nowrap">
+            คนยก
+          </button>
+        </div>
+
+        <button type="button" onclick="switchTab('profile')" title="โปรไฟล์"
+          class="flex items-center justify-center w-8 h-8 rounded-full bg-[#1a1e26] hover:bg-[#242a35] border border-white/15 text-white transition shrink-0">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== LIVE DARK MAP ==================== -->
+    <section class="relative w-full h-44 map-grid-bg border-b border-white/10 overflow-hidden shrink-0">
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+        <path d="M-20,70 Q130,105 260,55 T450,95" fill="none" stroke="#1c212c" stroke-width="14" />
+        <path d="M90,-10 L125,220" fill="none" stroke="#1c212c" stroke-width="11" />
+        <path d="M295,-10 Q275,115 335,220" fill="none" stroke="#1c212c" stroke-width="12" />
+        <path d="M-10,165 Q180,130 440,175" fill="none" stroke="#1c212c" stroke-width="10" />
+        <path d="M120,132 Q215,72 308,100" fill="none" stroke="#3b82f6" stroke-width="3" class="route-dash" />
+      </svg>
+
+      <!-- Radar Rings -->
+      <div class="absolute left-[28%] top-[63%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+        <span class="block w-16 h-16 rounded-full border border-blue-500/40 radar-ring-1"></span>
+        <span class="block w-16 h-16 rounded-full border border-blue-500/30 radar-ring-2 absolute inset-0"></span>
+        <span class="block w-16 h-16 rounded-full border border-blue-500/20 radar-ring-3 absolute inset-0"></span>
+      </div>
+
+      <div class="absolute top-3 right-3 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0f1115]/90 backdrop-blur border border-white/15 shadow-lg">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span class="text-[11px] font-semibold text-white">คนยก ออนไลน์ ทั่วประเทศ</span>
+      </div>
+
+      <!-- Floating Online Workers -->
+      <div class="absolute left-[73%] top-[48%] -translate-x-1/2 -translate-y-1/2 float-1 z-10">
+        <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/70 flex items-center justify-center shadow-[0_0_12px_rgba(16,185,129,0.4)]">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        </div>
+      </div>
+      <div class="absolute left-[58%] top-[30%] -translate-x-1/2 -translate-y-1/2 float-2 z-10">
+        <div class="w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-400/50 flex items-center justify-center">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </div>
+      </div>
+      <div class="absolute left-[84%] top-[74%] -translate-x-1/2 -translate-y-1/2 float-3 z-10">
+        <div class="w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        </div>
+      </div>
+
+      <!-- Pickup Pin -->
+      <div class="absolute left-[28%] top-[63%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
+        <div id="map-pickup-label" class="px-2.5 py-1 rounded-lg bg-[#0f1115]/95 border border-blue-500/60 text-[10px] font-medium text-white shadow-lg mb-1.5 whitespace-nowrap">
+          จุดรับงานของคุณ
+        </div>
+        <div class="relative flex items-center justify-center">
+          <span class="absolute w-7 h-7 rounded-full bg-blue-500/40 animate-ping"></span>
+          <span class="relative w-4 h-4 rounded-full bg-blue-500 border-2 border-white shadow-[0_0_14px_rgba(59,130,246,0.9)]"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- ==================== TAB 1: เรียกคนยก (Employer Only) ==================== -->
+      <section id="tab-book" class="tab-section space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h1 class="text-lg font-bold text-white">เรียกคน โหลดตู้สินค้า</h1>
+            <p class="text-xs text-slate-400">กรอกข้อมูลเพื่อคำนวณค่าใช้จ่ายทันที</p>
+          </div>
+          <span class="text-[10px] px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-semibold shrink-0">ฝั่งนายจ้าง</span>
+        </div>
+
+        <!-- จุดรับงาน -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200 block">จุดรับงาน</span>
+            <button type="button" onclick="setWorksiteLocation()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 active:scale-[0.98] border border-blue-500/40 text-blue-300 text-xs font-semibold transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6.75-5.6-6.75-11a6.75 6.75 0 1 1 13.5 0c0 5.4-6.75 11-6.75 11Z" />
+                <circle cx="12" cy="10" r="2.25" />
+              </svg>
+              <span>ตำแหน่งหน้างาน</span>
+            </button>
+          </div>
+          <p id="worksite-location-status" class="hidden text-[11px] font-medium text-emerald-400">✓ ปักหมุดตำแหน่งหน้างานแล้ว</p>
+          <div class="space-y-1.5">
+            <label for="gps-link-input" class="text-[11px] font-medium text-slate-400 block">ลิงก์ GPS (Google Maps)</label>
+            <input id="gps-link-input" type="url" oninput="state.gpsLink = this.value.trim()"
+              placeholder="วางลิงก์ Google Maps เช่น https://maps.app.goo.gl/..."
+              class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="input-landmark" class="text-[11px] font-medium text-slate-400 block">ชื่อสถานที่ หรือจุดสังเกต</label>
+            <input id="input-landmark" type="text" oninput="updateLandmark(this.value)"
+              placeholder="เช่น โกดัง A, ประตู 3, ข้างร้านสะดวกซื้อ"
+              class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+          </div>
+        </div>
+
+        <!-- รูปแบบการเรียก -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <span class="text-xs font-semibold text-slate-200 block">รูปแบบการเรียก</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-mode-express" onclick="setBookingMode('instant')"
+              class="py-2.5 px-3 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 text-xs font-semibold flex flex-col items-center justify-center leading-tight gap-0.5 transition">
+              <span>เรียกด่วน</span>
+            </button>
+            <button type="button" id="btn-mode-advance" onclick="setBookingMode('advance')"
+              class="py-2.5 px-3 rounded-xl border border-white/10 bg-[#1a1e26] text-slate-400 text-xs font-semibold flex flex-col items-center justify-center leading-tight gap-0.5 transition">
+              <span>นัดล่วงหน้า</span>
+              <span class="text-[10px] font-medium opacity-80">ระบุ วัน/เวลา</span>
+            </button>
+          </div>
+          <div id="advance-datetime-box" class="hidden grid grid-cols-2 gap-2 pt-1">
+            <input type="date" id="input-date" onchange="state.scheduleDate = this.value"
+              class="bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+            <input type="time" id="input-time" value="09:00" onchange="state.scheduleTime = this.value"
+              class="bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- ขนาดตู้สินค้า -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <span class="text-xs font-semibold text-slate-200 block">ขนาดตู้สินค้า (ประเภทรถ)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="selectContainer('20ft (ตู้สั้น)', this)" class="opt-container py-2.5 px-2 rounded-xl border border-white bg-white/10 text-xs font-semibold text-white transition">20ft (ตู้สั้น)</button>
+            <button type="button" onclick="selectContainer('40ft (ตู้ยาว)', this)" class="opt-container py-2.5 px-2 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">40ft (ตู้ยาว)</button>
+            <button type="button" onclick="selectContainer('รถบรรทุก คอก', this)" class="opt-container py-2.5 px-2 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">รถบรรทุก คอก</button>
+            <button type="button" onclick="selectContainer('รถบรรทุก ตู้ทึบ', this)" class="opt-container py-2.5 px-2 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">รถบรรทุก ตู้ทึบ</button>
+            <button type="button" onclick="selectContainer('รถเฮี๊ยบ', this)" class="opt-container py-2.5 px-2 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">รถเฮี๊ยบ</button>
+            <button type="button" onclick="selectContainer('อื่นๆ', this)" class="opt-container py-2.5 px-2 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">อื่นๆ</button>
+          </div>
+          <input id="container-other-input" type="text" placeholder="ระบุประเภทรถ..." oninput="updateContainerOther(this.value)"
+            class="hidden w-full bg-[#1a1e26] border border-white/15 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+        </div>
+
+        <!-- ประเภทสินค้า -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <span class="text-xs font-semibold text-slate-200 block">ประเภทสินค้า</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectCargo('กล่อง', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white bg-white/10 text-xs font-semibold text-white transition">กล่อง</button>
+            <button type="button" onclick="selectCargo('กระสอบ', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">กระสอบ</button>
+            <button type="button" onclick="selectCargo('แพ็คถุง', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">แพ็คถุง</button>
+            <button type="button" onclick="selectCargo('พาเลท', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">พาเลท</button>
+            <button type="button" onclick="selectCargo('ม้วน', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">ม้วน</button>
+            <button type="button" onclick="selectCargo('แท่ง', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">แท่ง</button>
+            <button type="button" onclick="selectCargo('แผ่น', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">แผ่น</button>
+            <button type="button" onclick="selectCargo('ชิ้นเล็ก', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">ชิ้นเล็ก</button>
+            <button type="button" onclick="selectCargo('อื่นๆ', this)" class="opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition">อื่นๆ</button>
+          </div>
+          <input id="cargo-other-input" type="text" placeholder="ระบุประเภทสินค้า..." oninput="updateCargoOther(this.value)"
+            class="hidden w-full bg-[#1a1e26] border border-white/15 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+        </div>
+
+        <!-- น้ำหนักสินค้า -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-2.5">
+          <span class="text-xs font-semibold text-slate-200 block">น้ำหนักสินค้า</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="input-weight-unit" type="text" placeholder="ระบุ น้ำหนัก ต่อชิ้น / kg" oninput="state.weightPerUnit = this.value"
+              class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs placeholder:text-[11px] text-white placeholder-slate-500 focus:outline-none transition" />
+            <input id="input-weight-container" type="text" placeholder="ระบุ น้ำหนักต่อตู้ / kg" oninput="state.weightPerContainer = this.value"
+              class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs placeholder:text-[11px] text-white placeholder-slate-500 focus:outline-none transition" />
+          </div>
+        </div>
+
+        <!-- รายละเอียด -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-2.5">
+          <span class="text-xs font-semibold text-slate-200 block">รายละเอียด</span>
+          <textarea id="extra-details-input" rows="3" placeholder="รายละเอียดเพิ่มเติม .." oninput="state.extraDetails = this.value"
+            class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none resize-none transition"></textarea>
+        </div>
+
+        <!-- จำนวนคนยก -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">จำนวนคนยก</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeCrew(-1)" class="w-8 h-8 rounded-lg bg-[#1a1e26] hover:bg-[#262b36] border border-white/15 text-white font-bold text-base flex items-center justify-center transition">−</button>
+              <span class="min-w-[3.2rem] text-center text-xl font-extrabold text-emerald-400"><span id="crew-count-display">4</span><span class="text-xs font-medium text-slate-400 ml-1">คน</span></span>
+              <button type="button" onclick="changeCrew(1)" class="w-8 h-8 rounded-lg bg-[#1a1e26] hover:bg-[#262b36] border border-white/15 text-white font-bold text-base flex items-center justify-center transition">+</button>
+            </div>
+          </div>
+          <input id="crew-slider" type="range" min="1" max="30" step="1" value="4" oninput="setCrewCount(this.value)"
+            class="w-full h-1.5 bg-[#262b36] rounded-lg appearance-none cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>1 คน</span><span>กำหนดค่าจ้างเองได้ด้านล่าง</span><span>30 คน</span>
+          </div>
+        </div>
+
+        <!-- กำหนดค่าจ้าง (บาท / คน) -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <span class="text-xs font-semibold text-slate-200 block">กำหนดค่าจ้าง (บาท / คน)</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label for="input-leader-wage" class="text-[11px] font-medium text-slate-400 block">ค่าจ้างผู้นำทีม (บาท/คน)</label>
+              <input id="input-leader-wage" type="number" min="0" step="50" value="800" oninput="setLeaderWage(this.value)"
+                class="w-full bg-[#1a1e26] border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-400 focus:text-white font-semibold focus:outline-none transition" />
+            </div>
+            <div class="space-y-1">
+              <label for="input-worker-wage" class="text-[11px] font-medium text-slate-400 block">ค่าจ้างทีมงาน (บาท/คน)</label>
+              <input id="input-worker-wage" type="number" min="0" step="50" value="600" oninput="setWorkerWage(this.value)"
+                class="w-full bg-[#1a1e26] border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-400 focus:text-white font-semibold focus:outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- การสนับสนุน -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-2.5">
+          <span class="text-xs font-semibold text-slate-200 block">สนับสนุน</span>
+          <div class="flex flex-wrap gap-2">
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer hover:border-white/25 transition">
+              <input type="checkbox" id="meal-food-check" class="accent-emerald-500" onchange="state.provideFood = this.checked" />
+              <span>เลี้ยงอาหาร</span>
+            </label>
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer hover:border-white/25 transition">
+              <input type="checkbox" id="meal-water-check" class="accent-emerald-500" onchange="state.provideWater = this.checked" />
+              <span>เลี้ยงเครื่องดื่ม</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- สิ่งที่ต้องเตรียม -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">สิ่งที่ต้องเตรียม / การแต่งกาย</span>
+            <button type="button" role="switch" aria-checked="true" id="dress-code-toggle" onclick="toggleDressCode()"
+              class="relative inline-flex h-7 w-16 shrink-0 items-center rounded-full border border-emerald-400 bg-emerald-500 p-1 transition-all duration-300">
+              <span id="dress-code-label" class="absolute left-2.5 text-[10px] font-bold text-[#0b0d11]">เปิด</span>
+              <span id="dress-code-knob" class="inline-block h-5 w-5 rounded-full bg-white shadow transition-all duration-300 translate-x-9"></span>
+            </button>
+          </div>
+          <div id="dress-code-options" class="flex flex-wrap gap-2 transition-opacity duration-200">
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="กางเกงขายาว" onchange="updateDressCodeItems()" /> กางเกงขายาว</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="รองเท้าผ้าใบ" onchange="updateDressCodeItems()" /> รองเท้าผ้าใบ</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="รองเท้าเซฟตี้" onchange="updateDressCodeItems()" /> รองเท้าเซฟตี้</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="พกบัตรประชาชน" onchange="updateDressCodeItems()" /> พกบัตรประชาชน</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="เสื้อสะท้อนแสง" onchange="updateDressCodeItems()" /> เสื้อสะท้อนแสง</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="หมวกนิรภัย" onchange="updateDressCodeItems()" /> หมวกนิรภัย</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" class="dress-check accent-emerald-500" value="ถุงมือ" onchange="updateDressCodeItems()" /> ถุงมือ</label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1a1e26] border border-white/10 text-xs text-slate-200 cursor-pointer"><input type="checkbox" id="dress-other-check" class="dress-check accent-emerald-500" value="อื่นๆ" onchange="toggleDressOtherInput(); updateDressCodeItems()" /> อื่นๆ</label>
+          </div>
+          <input id="dress-code-other-input" type="text" placeholder="ระบุสิ่งที่ต้องเตรียมเพิ่มเติม..." oninput="state.dressCodeOther = this.value; updateDressCodeItems()"
+            class="hidden w-full bg-[#1a1e26] border border-white/15 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+        </div>
+
+        <!-- สรุปยอด -->
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">สรุปยอด ค่าใช้จ่าย</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">คำนวณอัตโนมัติ</span>
+          </div>
+          <div class="space-y-2 text-xs border-b border-white/10 pb-3">
+            <div class="flex justify-between text-slate-400">
+              <span>ค่าจ้างผู้นำทีม (1 คน x <span id="leader-wage-display">800</span> บ.)</span>
+              <span class="text-white font-semibold"><span id="leader-fee-total">800</span> บาท</span>
+            </div>
+            <div id="worker-fee-row" class="flex justify-between text-slate-400">
+              <span>ค่าจ้างทีมงาน (<span id="worker-crew-count">3</span> คน x <span id="worker-wage-display">600</span> บ.)</span>
+              <span class="text-white font-semibold"><span id="worker-fee-total">1,800</span> บาท</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>ค่าแพลตฟอร์ม (20 บ. x <span id="platform-crew-count">4</span> คน)</span>
+              <span class="text-white font-semibold"><span id="platform-fee-total">80</span> บาท</span>
+            </div>
+            <div class="flex justify-between items-center pt-2 mt-1 border-t border-white/10">
+              <span class="text-xs font-bold text-white">รวมยอดสุทธิ ที่ต้องชำระ</span>
+              <span class="text-base font-extrabold text-emerald-400"><span id="grand-total-price">2,680</span> บาท</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-job" onclick="submitJobRequest()"
+            class="w-full py-3.5 rounded-xl bg-white hover:bg-slate-200 active:scale-[0.99] text-[#0b0d11] font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-white/10">
+            <span>เรียกคนตอนนี้</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"></path>
+            </svg>
+          </button>
+          <p class="text-[11px] text-slate-400 text-center whitespace-nowrap">(ค่าแรงจ่ายกับหัวหน้าทีมหลังจากจบงาน)</p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: งานที่ทำ (Both Roles) ==================== -->
+      <section id="tab-active" class="tab-section hidden space-y-4">
+        <div id="pending-review-banner" class="hidden bg-yellow-500/10 border border-yellow-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-yellow-300 flex items-center gap-1.5">
+              <span>★</span>
+              <span>รอรีวิวทีมคนยก</span>
+            </div>
+            <p class="text-[11px] text-slate-300 truncate mt-0.5">งาน <span id="banner-review-code" class="text-white font-semibold">KY-00000</span> เสร็จสิ้นแล้ว</p>
+          </div>
+          <button type="button" onclick="openEmployerReviewModal()"
+            class="px-3 py-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#0b0d11] text-[11px] font-bold shrink-0 transition">
+            เขียนรีวิว
+          </button>
+        </div>
+
+        <div id="jobs-empty" class="bg-[#13161c] border border-white/10 rounded-2xl p-8 text-center space-y-3">
+          <h2 class="text-sm font-bold text-white">ยังไม่มีงานที่กำลังดำเนินการ</h2>
+          <p id="jobs-empty-desc" class="text-xs text-slate-400">กด "เรียกคนตอนนี้" เพื่อประกาศงาน หรือเลือกงานเปิดรับสมัครด้านล่าง</p>
+          <button type="button" id="jobs-empty-btn" onclick="switchTab('book')" class="px-4 py-2 rounded-xl bg-white text-[#0b0d11] text-xs font-bold hover:bg-slate-200 transition">ไปหน้าเรียกคนยก</button>
+        </div>
+
+        <div id="jobs-active" class="hidden space-y-4">
+          <!-- Employer Confirmation Card -->
+          <div id="employer-confirm-card" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 space-y-3 shadow-lg shadow-amber-500/5">
+            <div class="flex items-start gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-amber-300">มีทีมคนยกขอรับงานนี้!</div>
+                <p class="text-[11px] text-slate-200 mt-0.5 leading-relaxed">
+                  ทีม <span id="confirm-pending-worker-name" class="font-bold text-white">-</span> ต้องการรับงานของคุณ กรุณากดยืนยันเพื่อเริ่มงาน
+                </p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="confirmPendingWorker()"
+                class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-[#0b0d11] text-xs font-bold transition">
+                ยืนยันทีมนี้
+              </button>
+              <button type="button" onclick="rejectPendingWorker()"
+                class="py-2.5 rounded-xl bg-[#1a1e26] hover:bg-red-500/20 border border-white/15 hover:border-red-500/40 text-red-300 text-xs font-semibold transition">
+                ปฏิเสธ / หาทีมใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Partner Card -->
+          <div id="active-worker-card" class="hidden bg-[#13161c] border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img id="active-worker-avatar" src="" alt="คู่สนทนา" class="w-12 h-12 rounded-2xl object-cover border border-emerald-500/40 shrink-0 bg-[#1a1e26]" />
+                <div class="min-w-0">
+                  <span id="active-worker-name" class="text-sm font-bold text-white truncate block">-</span>
+                  <p class="text-[11px] text-slate-400">รหัสงาน <span id="active-job-id" class="text-white font-medium">KY-00000</span> • <span id="active-job-subtitle">พร้อมเดินทาง</span></p>
+                </div>
+              </div>
+              <button type="button" id="btn-cancel-job" onclick="openCancelModal()" class="text-[11px] text-red-400 hover:underline shrink-0">ยกเลิก</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a id="btn-call-partner" href="tel:0812345678" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-[#0b0d11] text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <span>โทรหาคู่สนทนา</span>
+              </a>
+              <button type="button" onclick="openChatModal()" class="relative py-2 rounded-xl bg-[#1a1e26] hover:bg-[#262b36] border border-white/15 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <span id="chat-unread-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-[#13161c]"></span>
+                <span>แชท</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Vertical Stepper -->
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white">สถานะการทำงาน</h3>
+              <span id="active-step-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold">รับงานแล้ว</span>
+            </div>
+            <div id="vertical-stepper" class="space-y-3 pl-1"></div>
+            <button type="button" id="btn-advance-step" onclick="advanceJobStep()"
+              class="hidden w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+              อัปเดตสถานะถัดไป →
+            </button>
+            <p id="worker-pending-hint" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-center font-medium">
+              ส่งคำขอรับงานแล้ว กำลังรอนายจ้างกดยืนยันทีมของคุณ
+            </p>
+            <p id="employer-step-hint" class="hidden text-[11px] text-slate-400 text-center">
+              รอคนยก (หัวหน้าทีม) อัปเดตสถานะการทำงานแบบเรียลไทม์
+            </p>
+          </div>
+
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-bold text-white">สรุปรายละเอียดงาน</h3>
+              <button type="button" onclick="openJobDetailModal(state.activeJob)" class="text-[11px] text-blue-400 hover:underline font-medium">ดูรายละเอียดทั้งหมด</button>
+            </div>
+            <div id="active-job-summary" class="space-y-1.5 text-slate-300"></div>
+          </div>
+        </div>
+
+        <!-- Open Jobs List (Visible mainly to workers) -->
+        <div id="open-jobs-section" class="hidden space-y-3 pt-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold text-slate-200">งานเปิดรับสมัคร</h3>
+            <span id="open-jobs-count" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">0 งาน</span>
+          </div>
+
+          <!-- Search & Filter Pills -->
+          <div class="space-y-2">
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/>
+              </svg>
+              <input id="open-jobs-search" type="text" oninput="setOpenJobsSearch(this.value)" placeholder="ค้นหาสถานที่, รหัสงาน, ประเภทสินค้า..."
+                class="w-full bg-[#13161c] border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" onclick="setOpenJobsFilter('all')" id="filter-pill-all"
+                class="px-3 py-1 rounded-full border border-emerald-500 bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold whitespace-nowrap transition">
+                ทั้งหมด
+              </button>
+              <button type="button" onclick="setOpenJobsFilter('instant')" id="filter-pill-instant"
+                class="px-3 py-1 rounded-full border border-white/10 bg-[#1a1e26] text-slate-400 text-[11px] font-medium whitespace-nowrap transition">
+                เรียกด่วน
+              </button>
+              <button type="button" onclick="setOpenJobsFilter('advance')" id="filter-pill-advance"
+                class="px-3 py-1 rounded-full border border-white/10 bg-[#1a1e26] text-slate-400 text-[11px] font-medium whitespace-nowrap transition">
+                นัดล่วงหน้า
+              </button>
+            </div>
+          </div>
+
+          <div id="open-jobs-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ประวัติงาน ==================== -->
+      <section id="tab-history" class="tab-section hidden space-y-4">
+        <div>
+          <h1 class="text-lg font-bold text-white">ประวัติงาน</h1>
+          <p class="text-xs text-slate-400">รายการงานที่เสร็จสิ้นแล้วทั้งหมด</p>
+        </div>
+        <div id="history-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 4: โปรไฟล์ ==================== -->
+      <section id="tab-profile" class="tab-section hidden space-y-4">
+
+        <!-- โหมดคนยก -->
+        <div id="profile-worker-view" class="hidden space-y-4">
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 flex items-center gap-3.5">
+            <div class="relative shrink-0 group w-16 h-16" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์หัวหน้าทีม">
+              <img id="worker-avatar" src="" alt="avatar" class="w-16 h-16 rounded-2xl object-cover border border-white/15 bg-[#1a1e26] pointer-events-none" />
+              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-[#0b0d11] text-xs font-extrabold flex items-center justify-center border-2 border-[#13161c] shadow pointer-events-none group-hover:scale-105 transition">+</span>
+              <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" onchange="uploadProfilePhoto('worker', this)" />
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="worker-first-name" type="text" placeholder="ชื่อ" onblur="saveWorkerProfile()"
+                  class="bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+                <input id="worker-last-name" type="text" placeholder="นามสกุล" onblur="saveWorkerProfile()"
+                  class="bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+              </div>
+              <input id="worker-phone" type="tel" placeholder="เบอร์โทรศัพท์ติดต่อ" onblur="saveWorkerProfile()"
+                class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+              <p class="text-[11px] text-slate-400 truncate">สมชาย ใจดี (โหมดทดลองใช้งาน)</p>
+            </div>
+          </div>
+
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">รีวิวและสถิติ</h3>
+                <p class="text-[11px] text-slate-400">ความคิดเห็นจากนายจ้าง</p>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">★ <span id="stat-avg-pill">0.0</span>/5.0</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-[#1a1e26] border border-white/10">
+                <div class="text-base font-bold text-white" id="stat-avg-big">0.0</div>
+                <div class="text-[10px] text-slate-400">คะแนนเฉลี่ย</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#1a1e26] border border-white/10">
+                <div class="text-base font-bold text-emerald-400" id="worker-stat-jobs">0</div>
+                <div class="text-[10px] text-slate-400">งานที่สำเร็จ</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#1a1e26] border border-white/10">
+                <div class="text-base font-bold text-blue-400" id="worker-stat-earn">0</div>
+                <div class="text-[10px] text-slate-400">รายได้ (บ.)</div>
+              </div>
+            </div>
+            <div id="reviews-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">รายชื่อทีมงาน (8 คน)</h3>
+              <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold whitespace-nowrap shrink-0">พร้อมทำงาน</span>
+            </div>
+            <div id="crew-grid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- ติดต่อแอดมิน (โหมดคนยก) -->
+          <button type="button" onclick="openAdminContactModal()"
+            class="w-full bg-[#13161c] hover:bg-[#181c24] active:scale-[0.99] border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white">ติดต่อแอดมิน</div>
+                <div class="text-[11px] text-slate-400 truncate">แจ้งปัญหาการใช้งาน สอบถามข้อมูล หรือขอความช่วยเหลือ</div>
+              </div>
+            </div>
+            <span class="text-slate-400 text-base font-bold shrink-0">→</span>
+          </button>
+        </div>
+
+        <!-- โหมดนายจ้าง -->
+        <div id="profile-employer-view" class="space-y-4">
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 flex items-start gap-3.5">
+            <div class="relative shrink-0 group w-16 h-16" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์นายจ้าง">
+              <img id="employer-avatar" src="" alt="avatar" class="w-16 h-16 rounded-2xl object-cover border border-white/15 bg-[#1a1e26] pointer-events-none" />
+              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-extrabold flex items-center justify-center border-2 border-[#13161c] shadow pointer-events-none group-hover:scale-105 transition">+</span>
+              <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" onchange="uploadProfilePhoto('employer', this)" />
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="emp-first-name" type="text" placeholder="ชื่อ" onblur="saveEmployerProfile()"
+                  class="bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+                <input id="emp-last-name" type="text" placeholder="นามสกุล" onblur="saveEmployerProfile()"
+                  class="bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+              </div>
+              <input id="emp-company" type="text" placeholder="ชื่อบริษัท / โกดัง" onblur="saveEmployerProfile()"
+                class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+              <input id="emp-phone" type="tel" placeholder="เบอร์โทรศัพท์หน้างาน" onblur="saveEmployerProfile()"
+                class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-lg px-2 py-1 text-xs text-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-3 rounded-2xl bg-[#13161c] border border-white/10">
+              <div class="text-base font-bold text-white" id="emp-stat-jobs">0</div>
+              <div class="text-[10px] text-slate-400">งานที่เสร็จสิ้น</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#13161c] border border-white/10">
+              <div class="text-base font-bold text-emerald-400" id="emp-stat-spend">0</div>
+              <div class="text-[10px] text-slate-400">ยอดใช้จ่าย (บ.)</div>
+            </div>
+          </div>
+
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">สถานที่รับงานที่บันทึกไว้</h3>
+            <div id="saved-locations-list" class="space-y-2"></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <input id="new-loc-name" type="text" placeholder="ชื่อจุด เช่น โกดังบางนา"
+                class="bg-[#1a1e26] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none" />
+              <input id="new-loc-gps" type="url" placeholder="ลิงก์ Google Maps"
+                class="bg-[#1a1e26] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none" />
+            </div>
+            <button type="button" onclick="addSavedLocation()" class="w-full py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300 text-xs font-semibold transition">
+              + เพิ่มสถานที่รับงาน
+            </button>
+          </div>
+
+          <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-white">ข้อมูลออกใบกำกับภาษี / ใบเสร็จ</h3>
+            <input id="tax-company" type="text" placeholder="ชื่อบริษัท / นิติบุคคล"
+              class="w-full bg-[#1a1e26] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+            <input id="tax-id" type="text" placeholder="เลขประจำตัวผู้เสียภาษี 13 หลัก"
+              class="w-full bg-[#1a1e26] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+            <textarea id="tax-address" rows="2" placeholder="ที่อยู่สำหรับออกใบกำกับภาษี"
+              class="w-full bg-[#1a1e26] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none resize-none"></textarea>
+            <button type="button" onclick="saveTaxInfo()" class="w-full py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">
+              บันทึกข้อมูลใบกำกับภาษี
+            </button>
+          </div>
+
+          <!-- ติดต่อแอดมิน (โหมดนายจ้าง) -->
+          <button type="button" onclick="openAdminContactModal()"
+            class="w-full bg-[#13161c] hover:bg-[#181c24] active:scale-[0.99] border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white">ติดต่อแอดมิน</div>
+                <div class="text-[11px] text-slate-400 truncate">แจ้งปัญหาการใช้งาน สอบถามข้อมูล หรือขอความช่วยเหลือ</div>
+              </div>
+            </div>
+            <span class="text-slate-400 text-base font-bold shrink-0">→</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== DOCKED BOTTOM NAV ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-[#0f1115] border-t border-white/10 pb-[calc(0.5rem+env(safe-area-inset-bottom))] z-40">
+      <div id="bottom-nav-grid" class="max-w-md mx-auto grid grid-cols-4 pt-2 px-1">
+        <button type="button" id="nav-book" onclick="switchTab('book')" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 17H9m10 0h2v-6l-3-4h-5v10m-8 0H3V5h10v12"></path>
+          </svg>
+          <span class="text-[10px] font-semibold">เรียกคนยก</span>
+        </button>
+
+        <button type="button" id="nav-active" onclick="switchTab('active')" class="nav-btn relative flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+          <span id="nav-active-dot" class="hidden absolute top-0.5 right-[24%] w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border border-[#0f1115]"></span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+          </svg>
+          <span class="text-[10px] font-semibold">งานที่ทำ</span>
+        </button>
+
+        <button type="button" id="nav-history" onclick="switchTab('history')" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+          </svg>
+          <span class="text-[10px] font-semibold">ประวัติงาน</span>
+        </button>
+
+        <button type="button" id="nav-profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z"></path>
+          </svg>
+          <span class="text-[10px] font-semibold">โปรไฟล์</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== JOB DETAIL BOTTOM-SHEET MODAL ==================== -->
+    <div id="job-detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-[#13161c] border border-white/15 rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="px-4 py-3.5 bg-[#0f1115] border-b border-white/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="jd-code" class="text-sm font-bold text-white">KY-00000</div>
+            <div id="jd-mode" class="text-[10px] text-emerald-400 font-semibold">เรียกด่วน</div>
+          </div>
+          <button type="button" onclick="closeJobDetailModal()" class="w-8 h-8 rounded-full bg-[#1a1e26] hover:bg-[#252a35] text-slate-300 flex items-center justify-center text-lg leading-none">&times;</button>
+        </div>
+        <div id="jd-body" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar text-xs"></div>
+        <div id="jd-footer" class="p-3 bg-[#0f1115] border-t border-white/10 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"></div>
+      </div>
+    </div>
+
+    <!-- ==================== RECEIPT / JOB SUMMARY MODAL ==================== -->
+    <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm space-y-3">
+        <div id="receipt-printable" class="bg-[#13161c] border border-white/15 rounded-2xl p-5 space-y-4 shadow-2xl">
+          <div class="flex items-start justify-between border-b border-white/10 pb-3">
+            <div>
+              <div class="text-base font-extrabold text-white tracking-wide">KONYOK</div>
+              <div class="text-[10px] text-slate-400">ใบสรุปงาน / ใบเสร็จรับเงิน</div>
+            </div>
+            <div class="text-right">
+              <div id="rc-code" class="text-xs font-bold text-emerald-400">KY-00000</div>
+              <div id="rc-date" class="text-[10px] text-slate-400">-</div>
+            </div>
+          </div>
+          <div id="rc-details" class="space-y-1.5 text-xs border-b border-white/10 pb-3"></div>
+          <div id="rc-fees" class="space-y-1.5 text-xs border-b border-white/10 pb-3"></div>
+          <div id="rc-tax" class="space-y-1 text-[11px] text-slate-400"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">พิมพ์ / บันทึก PDF</button>
+          <button type="button" onclick="closeReceiptModal()" class="py-2.5 rounded-xl bg-[#1a1e26] border border-white/15 text-slate-200 text-xs font-semibold transition">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== IN-APP CHAT MODAL ==================== -->
+    <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-[#13161c] border border-white/15 rounded-t-3xl sm:rounded-2xl w-full max-w-md h-[82vh] sm:h-[620px] flex flex-col shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 bg-[#0f1115] border-b border-white/10 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="chat-partner-name" class="text-sm font-bold text-white truncate">ห้องแชทงาน</div>
+              <div class="flex items-center gap-2 text-[10px] mt-0.5">
+                <span id="chat-job-code" class="text-emerald-400 font-semibold">KY-00000</span>
+                <span class="text-slate-600">•</span>
+                <span class="text-blue-400 font-medium">นายจ้าง (ซ้าย)</span>
+                <span class="text-slate-500">↔</span>
+                <span class="text-emerald-400 font-medium">คนยก (ขวา)</span>
+              </div>
+            </div>
+            <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-full bg-[#1a1e26] hover:bg-[#252a35] text-slate-300 flex items-center justify-center text-lg leading-none shrink-0">&times;</button>
+          </div>
+
+          <!-- Sender Role Switcher inside Chat -->
+          <div class="flex items-center justify-between bg-[#13161c] border border-white/10 rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-slate-400 font-medium">ส่งในนาม:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="chat-sender-employer" onclick="setChatSenderRole('employer')"
+                class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition">
+                นายจ้าง
+              </button>
+              <button type="button" id="chat-sender-worker" onclick="setChatSenderRole('worker')"
+                class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition">
+                คนยก
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#0b0d11] no-scrollbar"></div>
+        <form onsubmit="event.preventDefault(); sendChatMessage();" class="p-3 bg-[#0f1115] border-t border-white/10 flex items-center gap-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <button type="button" onclick="sendChatGpsLocation()" title="ส่งพิกัด GPS"
+            class="px-2.5 py-2.5 rounded-xl bg-[#1a1e26] hover:bg-[#252a35] border border-white/10 text-blue-400 text-xs font-semibold shrink-0 transition">
+            📍
+          </button>
+          <input id="chat-input" type="text" placeholder="พิมพ์ข้อความ..." autocomplete="off"
+            class="flex-1 bg-[#1a1e26] border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none transition" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0b0d11] text-xs font-bold transition shrink-0">ส่ง</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== CANCEL MODAL ==================== -->
+    <div id="cancel-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[#13161c] border border-white/15 rounded-2xl w-full max-w-xs p-5 space-y-4 shadow-2xl text-center">
+        <h3 class="text-sm font-bold text-white">ยืนยันการยกเลิกงาน?</h3>
+        <p class="text-[11px] text-slate-400">หากยกเลิกงานนี้ รายการจะถูกปิดและไม่สามารถย้อนกลับได้</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeCancelModal()" class="py-2.5 rounded-xl bg-[#1a1e26] border border-white/10 text-white text-xs font-semibold">กลับไปทำงาน</button>
+          <button type="button" onclick="confirmCancelActiveJob()" class="py-2.5 rounded-xl bg-red-500 text-white text-xs font-bold">ยืนยันการยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== EMPLOYER POST-JOB REVIEW MODAL ==================== -->
+    <div id="employer-review-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[#13161c] border border-emerald-500/30 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+        <div class="text-center space-y-1">
+          <div class="text-xs font-bold text-emerald-400">✓ งานเสร็จสิ้นแล้ว <span id="modal-review-job-code" class="text-white"></span></div>
+          <div id="modal-review-worker-name" class="text-sm font-bold text-white">หัวหน้าทีมคนยก</div>
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" onclick="setModalReviewStars(1)" class="modal-review-star text-3xl text-yellow-400">★</button>
+          <button type="button" onclick="setModalReviewStars(2)" class="modal-review-star text-3xl text-yellow-400">★</button>
+          <button type="button" onclick="setModalReviewStars(3)" class="modal-review-star text-3xl text-yellow-400">★</button>
+          <button type="button" onclick="setModalReviewStars(4)" class="modal-review-star text-3xl text-yellow-400">★</button>
+          <button type="button" onclick="setModalReviewStars(5)" class="modal-review-star text-3xl text-yellow-400">★</button>
+        </div>
+        <textarea id="modal-review-comment" rows="3" placeholder="เขียนรีวิวเพิ่มเติมให้ทีมคนยก..."
+          class="w-full bg-[#1a1e26] border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none resize-none"></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="dismissEmployerReviewModal()" class="py-2.5 rounded-xl bg-[#1a1e26] border border-white/10 text-slate-300 text-xs font-semibold">ไว้ทีหลัง</button>
+          <button type="button" onclick="submitEmployerModalReview()" class="py-2.5 rounded-xl bg-emerald-500 text-[#0b0d11] text-xs font-bold">ส่งรีวิว</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADMIN CONTACT MODAL ==================== -->
+    <div id="admin-contact-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[#13161c] border border-white/15 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+        <div class="px-4 py-3.5 bg-[#0f1115] border-b border-white/10 flex items-center justify-between gap-2">
+          <div class="text-sm font-bold text-white">ติดต่อแอดมิน KONYOK</div>
+          <button type="button" onclick="closeAdminContactModal()" class="w-8 h-8 rounded-full bg-[#1a1e26] hover:bg-[#252a35] text-slate-300 flex items-center justify-center text-lg leading-none">&times;</button>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="grid grid-cols-1 gap-2">
+            <a href="tel:020001234" class="w-full py-2.5 px-3 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <span>📞</span>
+              <span>โทรหาแอดมิน (02-000-1234)</span>
+            </a>
+            <a href="https://line.me" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <span>💬</span>
+              <span>แชทผ่าน LINE (@konyok)</span>
+            </a>
+          </div>
+          <form onsubmit="event.preventDefault(); sendAdminMessage();" class="space-y-2.5 pt-2 border-t border-white/10">
+            <label for="admin-msg-input" class="text-[11px] font-medium text-slate-300 block">ฝากข้อความถึงแอดมิน</label>
+            <textarea id="admin-msg-input" rows="3" placeholder="ระบุปัญหาหรือรายละเอียดที่ต้องการสอบถาม..."
+              class="w-full bg-[#1a1e26] border border-white/10 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none resize-none transition"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-200 active:scale-[0.99] text-[#0b0d11] text-xs font-bold transition">
+              ส่งข้อความหาแอดมิน
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="hidden pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1a1e26] border border-white/20 text-white text-xs font-medium shadow-2xl whitespace-nowrap">
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <!-- ==================== IN-MEMORY INTERACTIVE SCRIPT ==================== -->
+  <script>
+    const LABOR_FEE_PER_PERSON = 600;
+    const PLATFORM_FEE_PER_PERSON = 20;
+    const STATUS_STEPS = [
+      'รับงานแล้ว',
+      'กำลังเดินทางไปยังจุดรับงาน',
+      'ถึงหน้างานแล้ว',
+      'กำลังโหลดสินค้า',
+      'เสร็จสิ้นงาน'
+    ];
+
+    function makeAvatarSvg(bg, fg, label = 'KY') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="${bg}"/><text x="48" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-size="30" font-weight="800" fill="${fg}">${label}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // ==================== MOCK DATA STATE ====================
+    const state = {
+      role: 'employer', // 'employer' | 'worker'
+      gpsLink: '',
+      landmark: '',
+      bookingMode: 'instant',
+      scheduleDate: '2026-12-30',
+      scheduleTime: '09:00',
+      cargoType: 'กล่อง',
+      cargoOther: '',
+      containerSize: '20ft (ตู้สั้น)',
+      containerOther: '',
+      weightPerUnit: '',
+      weightPerContainer: '',
+      cargoMaterial: '',
+      extraDetails: '',
+      crewCount: 4,
+      leaderWage: 800,
+      workerWage: 600,
+      provideFood: false,
+      provideWater: false,
+      dressCodeEnabled: true,
+      dressCodeItems: ['รองเท้าเซฟตี้', 'พกบัตรประชาชน'],
+      dressCodeOther: '',
+      openJobsFilter: 'all',
+      openJobsSearch: '',
+      modalReviewStars: 5,
+      pendingReviewJob: null,
+      autoOpenReviewModal: false,
+      chatOpen: false,
+      chatUnread: false,
+      chatSenderRole: 'employer',
+      employerProfile: {
+        firstName: 'ธนากร',
+        lastName: 'วัฒนกุล',
+        company: 'บจก. สยามโลจิสติกส์ กรุ๊ป',
+        phone: '081-234-5678',
+        savedLocations: [
+          { name: 'โกดัง A บางนา กม.12', gps: 'https://maps.google.com/?q=13.6499,100.6844' },
+          { name: 'คลังสินค้าลาดกระบัง ประตู 3', gps: 'https://maps.google.com/?q=13.7278,100.7475' }
+        ],
+        taxInfo: {
+          company: 'บริษัท สยามโลจิสติกส์ กรุ๊ป จำกัด',
+          taxId: '0105560012345',
+          address: '99/8 ม.4 ต.บางพลีใหญ่ อ.บางพลี จ.สมุทรปราการ 10540'
+        }
+      },
+
+      workerProfile: {
+        firstName: 'สมชาย',
+        lastName: 'ใจดี',
+        phone: '089-876-5432',
+        photoUrl: '',
+        crewMembers: [
+          { id: 1, firstName: 'สมชาย', lastName: 'ใจดี', photoUrl: '' },
+          { id: 2, firstName: 'วิชัย', lastName: 'มั่นคง', photoUrl: '' },
+          { id: 3, firstName: 'เอกชัย', lastName: 'รุ่งเรือง', photoUrl: '' },
+          { id: 4, firstName: 'อนุชา', lastName: 'ศรีสุข', photoUrl: '' },
+          { id: 5, firstName: 'ประเสริฐ', lastName: 'ดีมาก', photoUrl: '' },
+          { id: 6, firstName: 'สุรศักดิ์', lastName: 'ทองแท้', photoUrl: '' },
+          { id: 7, firstName: 'ณัฐพล', lastName: 'บุญมี', photoUrl: '' },
+          { id: 8, firstName: 'ธีรเดช', lastName: 'เก่งงาน', photoUrl: '' }
+        ]
+      },
+
+      // Active job starts null so user can either submit a new job or claim from open jobs
+      activeJob: null,
+
+      // Realistic Mock Open Jobs for Workers
+      openJobs: [
+        {
+          id: 'job-open-1',
+          code: 'KY-48210',
+          employerName: 'บจก. ไทยเอ็กซ์เพรส คาร์โก้',
+          employerPhone: '082-111-2233',
+          location: 'นิคมอุตสาหกรรมบางปู ซอย 5 โกดัง C',
+          gpsLink: 'https://maps.google.com/?q=13.5419,100.6253',
+          bookingMode: 'instant',
+          scheduleDate: '',
+          scheduleTime: '',
+          containerSize: '40ft (ตู้ยาว)',
+          cargoType: 'กล่อง',
+          weightPerUnit: '15',
+          weightPerContainer: '18000',
+          cargoMaterial: 'กระดาษ / สินค้าอุปโภค',
+          extraDetails: 'มีโฟล์คลิฟท์ช่วยยกช่วงปากตู้ ต้องการคนเรียงของในตู้',
+          crewCount: 6,
+          leaderWage: 700,
+          workerWage: 600,
+          provideFood: true,
+          provideWater: true,
+          dressCodeItems: ['รองเท้าเซฟตี้', 'เสื้อสะท้อนแสง', 'พกบัตรประชาชน'],
+          laborFee: 3700,
+          platformFee: 120,
+          fee: 3820,
+          status: 'open',
+          stepIndex: 0
+        },
+        {
+          id: 'job-open-2',
+          code: 'KY-51904',
+          employerName: 'หจก. ปทุมธานี ค้าวัสดุ',
+          employerPhone: '089-444-5566',
+          location: 'คลังสินค้ารังสิต-นครนายก คลอง 3',
+          gpsLink: 'https://maps.google.com/?q=13.9896,100.6625',
+          bookingMode: 'advance',
+          scheduleDate: '2026-12-30',
+          scheduleTime: '08:30',
+          containerSize: 'รถบรรทุก คอก',
+          cargoType: 'กระสอบ',
+          weightPerUnit: '25',
+          weightPerContainer: '10000',
+          cargoMaterial: 'ปูน / เม็ดพลาสติก',
+          extraDetails: 'ลงของเข้าโกดังชั้น 1 มีหลังคากันแดด',
+          crewCount: 4,
+          leaderWage: 650,
+          workerWage: 600,
+          provideFood: false,
+          provideWater: true,
+          dressCodeItems: ['กางเกงขายาว', 'รองเท้าผ้าใบ', 'ถุงมือ'],
+          laborFee: 2450,
+          platformFee: 80,
+          fee: 2530,
+          status: 'open',
+          stepIndex: 0
+        },
+        {
+          id: 'job-open-3',
+          code: 'KY-60312',
+          employerName: 'บจก. ซีพีเอ็ม ซัพพลายเชน',
+          employerPhone: '086-777-8899',
+          location: 'ศูนย์กระจายสินค้าวังน้อย ประตู 7',
+          gpsLink: 'https://maps.google.com/?q=14.2286,100.7131',
+          bookingMode: 'instant',
+          scheduleDate: '',
+          scheduleTime: '',
+          containerSize: '20ft (ตู้สั้น)',
+          cargoType: 'พาเลท',
+          weightPerUnit: '20',
+          weightPerContainer: '9000',
+          cargoMaterial: 'เครื่องดื่มบรรจุขวด',
+          extraDetails: 'ต้องการทีมงานคล่องแคล่ว เริ่มงานได้ทันที',
+          crewCount: 3,
+          leaderWage: 600,
+          workerWage: 600,
+          provideFood: true,
+          provideWater: true,
+          dressCodeItems: ['รองเท้าเซฟตี้', 'หมวกนิรภัย'],
+          laborFee: 1800,
+          platformFee: 60,
+          fee: 1860,
+          status: 'open',
+          stepIndex: 0
+        }
+      ],
+
+      // Realistic History
+      history: [
+        {
+          id: 'hist-1',
+          code: 'KY-39102',
+          employerName: 'บจก. สยามโลจิสติกส์ กรุ๊ป',
+          workerName: 'สมชาย ใจดี',
+          location: 'โกดัง A บางนา กม.12',
+          bookingMode: 'instant',
+          containerSize: '40ft (ตู้ยาว)',
+          cargoType: 'กล่อง',
+          crewCount: 5,
+          leaderWage: 650,
+          workerWage: 600,
+          laborFee: 3050,
+          platformFee: 100,
+          fee: 3150,
+          completedDateStr: '28 ธ.ค. 2569 16:40 น.',
+          extraDetails: 'โหลดตู้เสร็จไวกว่ากำหนด ทีมงานบริการดีมาก',
+          reviewed: true
+        },
+        {
+          id: 'hist-2',
+          code: 'KY-38440',
+          employerName: 'บจก. สยามโลจิสติกส์ กรุ๊ป',
+          workerName: 'สมชาย ใจดี',
+          location: 'คลังสินค้าลาดกระบัง ประตู 3',
+          bookingMode: 'advance',
+          scheduleDate: '2026-12-25',
+          scheduleTime: '09:00',
+          containerSize: '20ft (ตู้สั้น)',
+          cargoType: 'กระสอบ',
+          crewCount: 4,
+          leaderWage: 600,
+          workerWage: 600,
+          laborFee: 2400,
+          platformFee: 80,
+          fee: 2480,
+          completedDateStr: '25 ธ.ค. 2569 13:15 น.',
+          extraDetails: '',
+          reviewed: true
+        }
+      ],
+
+      reviews: [
+        {
+          employerName: 'บจก. สยามโลจิสติกส์ กรุ๊ป',
+          rating: 5,
+          comment: 'ทีมพี่สมชายทำงานไว ตรงเวลา เรียงของในตู้เรียบร้อยมากครับ แนะนำเลย!'
+        },
+        {
+          employerName: 'หจก. เอเซียเทรดดิ้ง',
+          rating: 5,
+          comment: 'คนงานขยัน สุภาพ ช่วยดูแลสินค้าไม่ให้เสียหาย ดีมากครับ'
+        }
+      ],
+
+      chatMessages: [
+        {
+          senderRole: 'employer',
+          senderName: 'บจก. สยามโลจิสติกส์ กรุ๊ป',
+          type: 'text',
+          text: 'สวัสดีครับ รบกวนเข้าทางประตู 3 นะครับ'
+        },
+        {
+          senderRole: 'worker',
+          senderName: 'สมชาย ใจดี',
+          type: 'text',
+          text: 'รับทราบครับ ทีมงานกำลังเตรียมตัวออกเดินทางครับ'
+        }
+      ]
+    };
+
+    // ==================== NOTIFICATION BANNER ====================
+    let bannerTimer;
+    function showNotifBanner(title, body, icon = '🔔', silent = false) {
+      const el = document.getElementById('top-notif-banner');
+      document.getElementById('top-notif-icon').textContent = icon;
+      document.getElementById('top-notif-title').textContent = title;
+      document.getElementById('top-notif-body').textContent = body;
+      el.classList.remove('hidden');
+      if (!silent) playNotifySound();
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+    function hideNotifBanner() {
+      clearTimeout(bannerTimer);
+      document.getElementById('top-notif-banner').classList.add('hidden');
+    }
+
+    // ==================== WEB AUDIO API SOUND EFFECTS ====================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } catch (e) {}
+    }
+
+    function playNotifySound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Multi-tone pleasant chime pattern (~1.4s total)
+        const notes = [
+          { freq: 587.33, start: 0.0, dur: 0.35, vol: 0.12 },   // D5
+          { freq: 880.00, start: 0.16, dur: 0.40, vol: 0.13 },  // A5
+          { freq: 1174.66, start: 0.32, dur: 0.45, vol: 0.10 }, // D6
+          { freq: 587.33, start: 0.72, dur: 0.35, vol: 0.11 },  // D5 repeat
+          { freq: 880.00, start: 0.88, dur: 0.55, vol: 0.12 }   // A5 long tail
+        ];
+        notes.forEach(({ freq, start, dur, vol }) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.001, now + start);
+          gain.gain.linearRampToValueAtTime(vol, now + start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    // Global click sound listener (capture phase, non-blocking)
+    document.addEventListener('click', (e) => {
+      try {
+        if (!soundEnabled) return;
+        const target = e.target && e.target.closest ? e.target.closest('button, a, label, [role="switch"]') : null;
+        if (!target) return;
+        playClickSound();
+      } catch (err) {}
+    }, true);
+
+    // ==================== TOAST ====================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!el || !msgEl) return;
+      msgEl.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // ==================== ROLE SWITCHING & NAVIGATION ====================
+    function switchRole(role) {
+      state.role = role;
+      const empBtn = document.getElementById('switch-role-employer');
+      const wrkBtn = document.getElementById('switch-role-worker');
+      if (role === 'employer') {
+        if (empBtn) empBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40 transition whitespace-nowrap';
+        if (wrkBtn) wrkBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-400 border border-transparent hover:text-white transition whitespace-nowrap';
+      } else {
+        if (wrkBtn) wrkBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition whitespace-nowrap';
+        if (empBtn) empBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-400 border border-transparent hover:text-white transition whitespace-nowrap';
+      }
+      applyRoleLayout();
+      renderProfiles();
+      renderActiveJob();
+      renderOpenJobs();
+      updatePendingReviewBanner();
+      if (role === 'employer' && state.autoOpenReviewModal && state.pendingReviewJob && !state.pendingReviewJob.reviewed) {
+        state.autoOpenReviewModal = false;
+        openEmployerReviewModal();
+      }
+      switchTab(role === 'worker' ? 'active' : 'book');
+    }
+
+    function applyRoleLayout() {
+      const isWorker = state.role === 'worker';
+      document.getElementById('nav-book').classList.remove('hidden');
+      document.getElementById('bottom-nav-grid').className = 'max-w-md mx-auto grid grid-cols-4 pt-2 px-1';
+      document.getElementById('open-jobs-section').classList.toggle('hidden', !isWorker);
+      document.getElementById('jobs-empty-btn').classList.toggle('hidden', isWorker);
+      document.getElementById('jobs-empty-desc').textContent = isWorker
+        ? 'เลือกกดรับงานที่เปิดรับสมัครด้านล่าง'
+        : 'กด "เรียกคนตอนนี้" เพื่อประกาศงาน';
+
+      const submitBtn = document.getElementById('btn-submit-job');
+      if (submitBtn) {
+        if (isWorker) {
+          submitBtn.disabled = true;
+          submitBtn.className = 'w-full py-3.5 rounded-xl bg-[#1a1e26] border border-white/15 text-slate-500 font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed';
+          submitBtn.innerHTML = '<span>เฉพาะบัญชีนายจ้างเท่านั้น</span>';
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.className = 'w-full py-3.5 rounded-xl bg-white hover:bg-slate-200 active:scale-[0.99] text-[#0b0d11] font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-white/10';
+          submitBtn.innerHTML = `<span>เรียกคนตอนนี้</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"></path></svg>`;
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.remove('text-white');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add('text-white');
+        activeBtn.classList.remove('text-slate-400');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== BOOKING FORM ====================
+    function setWorksiteLocation() {
+      document.getElementById('worksite-location-status').classList.remove('hidden');
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const link = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          state.gpsLink = link;
+          document.getElementById('gps-link-input').value = link;
+          showToast('ดึงพิกัดหน้างานเรียบร้อย');
+        }, () => {
+          const fallback = 'https://maps.google.com/?q=13.9896,100.6177';
+          state.gpsLink = fallback;
+          document.getElementById('gps-link-input').value = fallback;
+          showToast('ปักหมุดตำแหน่งหน้างานจำลองเรียบร้อย');
+        });
+      }
+    }
+
+    function updateLandmark(v) {
+      state.landmark = v;
+      document.getElementById('map-pickup-label').textContent = v.trim() || 'จุดรับงานของคุณ';
+    }
+
+    function setBookingMode(mode) {
+      state.bookingMode = mode;
+      const expBtn = document.getElementById('btn-mode-express');
+      const advBtn = document.getElementById('btn-mode-advance');
+      document.getElementById('advance-datetime-box').classList.toggle('hidden', mode !== 'advance');
+      if (mode === 'instant') {
+        expBtn.className = 'py-2.5 px-3 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 text-xs font-semibold flex flex-col items-center justify-center leading-tight gap-0.5 transition';
+        advBtn.className = 'py-2.5 px-3 rounded-xl border border-white/10 bg-[#1a1e26] text-slate-400 text-xs font-semibold flex flex-col items-center justify-center leading-tight gap-0.5 transition';
+      } else {
+        advBtn.className = 'py-2.5 px-3 rounded-xl border border-blue-500 bg-blue-500/15 text-blue-300 text-xs font-semibold flex flex-col items-center justify-center leading-tight gap-0.5 transition';
+        expBtn.className = 'py-2.5 px-3 rounded-xl border border-white/10 bg-[#1a1e26] text-slate-400 text-xs font-semibold flex flex-col items-center justify-center leading-tight gap-0.5 transition';
+      }
+      updateSummary();
+    }
+
+    function selectContainer(val, btn) {
+      state.containerSize = val;
+      document.querySelectorAll('.opt-container').forEach((b) => {
+        b.className = 'opt-container py-2.5 px-2 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition';
+      });
+      btn.className = 'opt-container py-2.5 px-2 rounded-xl border border-white bg-white/10 text-xs font-semibold text-white transition';
+      document.getElementById('container-other-input').classList.toggle('hidden', val !== 'อื่นๆ');
+      updateSummary();
+    }
+    function updateContainerOther(v) { state.containerOther = v; updateSummary(); }
+
+    function selectCargo(val, btn) {
+      state.cargoType = val;
+      document.querySelectorAll('.opt-cargo').forEach((b) => {
+        b.className = 'opt-cargo py-2.5 px-1 rounded-xl border border-white/10 bg-[#1a1e26] text-xs font-medium text-slate-400 transition';
+      });
+      btn.className = 'opt-cargo py-2.5 px-1 rounded-xl border border-white bg-white/10 text-xs font-semibold text-white transition';
+      document.getElementById('cargo-other-input').classList.toggle('hidden', val !== 'อื่นๆ');
+      updateSummary();
+    }
+    function updateCargoOther(v) { state.cargoOther = v; updateSummary(); }
+
+    function changeCrew(d) { setCrewCount(Math.max(1, Math.min(30, state.crewCount + d))); }
+    function setCrewCount(v) {
+      state.crewCount = Number(v);
+      document.getElementById('crew-count-display').textContent = state.crewCount;
+      document.getElementById('crew-slider').value = state.crewCount;
+      updateSummary();
+    }
+
+    function setLeaderWage(v) {
+      state.leaderWage = Math.max(0, Number(v) || 0);
+      const el = document.getElementById('input-leader-wage');
+      if (el) {
+        el.classList.toggle('text-slate-400', state.leaderWage === 800);
+        el.classList.toggle('text-white', state.leaderWage !== 800);
+      }
+      updateSummary();
+    }
+    function setWorkerWage(v) {
+      state.workerWage = Math.max(0, Number(v) || 0);
+      const el = document.getElementById('input-worker-wage');
+      if (el) {
+        el.classList.toggle('text-slate-400', state.workerWage === 600);
+        el.classList.toggle('text-white', state.workerWage !== 600);
+      }
+      updateSummary();
+    }
+    function setWorkerWage(v) {
+      state.workerWage = Math.max(0, Number(v) || 0);
+      updateSummary();
+    }
+
+    function toggleDressCode() {
+      state.dressCodeEnabled = !state.dressCodeEnabled;
+      const btn = document.getElementById('dress-code-toggle');
+      const label = document.getElementById('dress-code-label');
+      const knob = document.getElementById('dress-code-knob');
+      const opts = document.getElementById('dress-code-options');
+      btn.setAttribute('aria-checked', state.dressCodeEnabled);
+      if (state.dressCodeEnabled) {
+        btn.className = 'relative inline-flex h-7 w-16 shrink-0 items-center rounded-full border border-emerald-400 bg-emerald-500 p-1 transition-all duration-300';
+        label.textContent = 'เปิด';
+        label.className = 'absolute left-2.5 text-[10px] font-bold text-[#0b0d11]';
+        knob.className = 'inline-block h-5 w-5 rounded-full bg-white shadow transition-all duration-300 translate-x-9';
+        opts.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        btn.className = 'relative inline-flex h-7 w-16 shrink-0 items-center rounded-full border border-white/15 bg-[#1a1e26] p-1 transition-all duration-300';
+        label.textContent = 'ปิด';
+        label.className = 'absolute right-2.5 text-[10px] font-bold text-slate-400';
+        knob.className = 'inline-block h-5 w-5 rounded-full bg-slate-400 shadow transition-all duration-300 translate-x-0';
+        opts.classList.add('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    function toggleDressOtherInput() {
+      document.getElementById('dress-code-other-input').classList.toggle('hidden', !document.getElementById('dress-other-check').checked);
+    }
+
+    function updateDressCodeItems() {
+      state.dressCodeItems = Array.from(document.querySelectorAll('.dress-check:checked')).map((c) =>
+        c.value === 'อื่นๆ' && state.dressCodeOther.trim() ? state.dressCodeOther.trim() : c.value
+      );
+    }
+
+    function updateSummary() {
+      const c = state.crewCount;
+      const leaderWage = Math.max(0, Number(state.leaderWage) || 0);
+      const workerWage = Math.max(0, Number(state.workerWage) || 0);
+      const workerCount = Math.max(0, c - 1);
+      const leaderFee = c >= 1 ? leaderWage : 0;
+      const workerFee = workerCount * workerWage;
+      const platform = c * PLATFORM_FEE_PER_PERSON;
+      const total = leaderFee + workerFee + platform;
+
+      const cargoLabel = state.cargoType === 'อื่นๆ' && state.cargoOther ? state.cargoOther : state.cargoType;
+      const containerLabel = state.containerSize === 'อื่นๆ' && state.containerOther ? state.containerOther : state.containerSize;
+      document.getElementById('summary-detail-line').textContent = `${cargoLabel} • ${c} คน • ${containerLabel}`;
+      document.getElementById('leader-wage-display').textContent = leaderWage.toLocaleString('th-TH');
+      document.getElementById('leader-fee-total').textContent = leaderFee.toLocaleString('th-TH');
+      document.getElementById('worker-fee-row').classList.toggle('hidden', workerCount === 0);
+      document.getElementById('worker-crew-count').textContent = workerCount;
+      document.getElementById('worker-wage-display').textContent = workerWage.toLocaleString('th-TH');
+      document.getElementById('worker-fee-total').textContent = workerFee.toLocaleString('th-TH');
+      document.getElementById('platform-crew-count').textContent = c;
+      document.getElementById('platform-fee-total').textContent = platform.toLocaleString('th-TH');
+      document.getElementById('grand-total-price').textContent = total.toLocaleString('th-TH');
+    }
+
+    // ==================== SUBMIT JOB (EMPLOYER) ====================
+    function submitJobRequest() {
+      if (state.role !== 'employer') {
+        showToast('เฉพาะนายจ้างเท่านั้นที่สามารถเรียกคนได้');
+        return;
+      }
+      if (state.activeJob) {
+        showToast('คุณมีงานที่กำลังดำเนินการอยู่แล้ว');
+        switchTab('active');
+        return;
+      }
+
+      const c = state.crewCount;
+      const leaderWage = Math.max(0, Number(state.leaderWage) || 0);
+      const workerWage = Math.max(0, Number(state.workerWage) || 0);
+      const workerCount = Math.max(0, c - 1);
+      const laborFee = (c >= 1 ? leaderWage : 0) + (workerCount * workerWage);
+      const platformFee = c * PLATFORM_FEE_PER_PERSON;
+      const fee = laborFee + platformFee;
+      const code = 'KY-' + Math.floor(10000 + Math.random() * 90000);
+
+      const newJob = {
+        id: 'job-' + Date.now(),
+        code,
+        employerName: state.employerProfile.company || state.employerProfile.firstName,
+        employerPhone: state.employerProfile.phone,
+        location: state.landmark.trim() || 'โกดัง A บางนา กม.12',
+        gpsLink: state.gpsLink || 'https://maps.google.com/?q=13.6499,100.6844',
+        bookingMode: state.bookingMode,
+        scheduleDate: state.scheduleDate,
+        scheduleTime: state.scheduleTime,
+        containerSize: state.containerSize === 'อื่นๆ' ? (state.containerOther || 'อื่นๆ') : state.containerSize,
+        cargoType: state.cargoType === 'อื่นๆ' ? (state.cargoOther || 'อื่นๆ') : state.cargoType,
+        weightPerUnit: state.weightPerUnit,
+        weightPerContainer: state.weightPerContainer,
+        cargoMaterial: state.cargoMaterial,
+        extraDetails: state.extraDetails || '',
+        crewCount: c,
+        leaderWage,
+        workerWage,
+        provideFood: state.provideFood,
+        provideWater: state.provideWater,
+        dressCodeItems: state.dressCodeEnabled ? [...state.dressCodeItems] : [],
+        laborFee,
+        platformFee,
+        fee,
+        stepIndex: 0,
+        status: 'open',
+        workerName: '',
+        workerPhone: '',
+        pendingWorkerName: '',
+        pendingWorkerPhone: '',
+        reviewed: false
+      };
+
+      state.activeJob = newJob;
+      // Add to open jobs list so worker role can also see it
+      state.openJobs.unshift({ ...newJob });
+
+      renderActiveJob();
+      renderOpenJobs();
+      switchTab('active');
+      showNotifBanner('ประกาศงานสำเร็จ!', `งาน ${code} เปิดรับทีมคนยกแล้ว (ลองสลับเป็น "คนยก" เพื่อรับงาน)`, '📢');
+    }
+
+    // ==================== ACTIVE JOB & OPEN JOBS ====================
+    function renderActiveJob() {
+      const job = state.activeJob;
+      const isWorker = state.role === 'worker';
+      // ฝั่งคนยกจะถือว่ามีงานที่กำลังดำเนินการก็ต่อเมื่อกดรับงานแล้ว (status เป็น pending_confirmation หรือ claimed)
+      const visibleJob = isWorker ? (job && job.status !== 'open' ? job : null) : job;
+
+      document.getElementById('nav-active-dot').classList.toggle('hidden', !visibleJob);
+      document.getElementById('jobs-empty').classList.toggle('hidden', !!visibleJob);
+      document.getElementById('jobs-active').classList.toggle('hidden', !visibleJob);
+      if (!visibleJob) return;
+
+      const isOpen = visibleJob.status === 'open';
+      const isPending = visibleJob.status === 'pending_confirmation';
+      const isConfirmed = visibleJob.status === 'claimed';
+
+      document.getElementById('active-job-id').textContent = visibleJob.code || '';
+      document.getElementById('employer-confirm-card').classList.toggle('hidden', isWorker || !isPending);
+      if (!isWorker && isPending) {
+        document.getElementById('confirm-pending-worker-name').textContent = visibleJob.pendingWorkerName || 'สมชาย ใจดี';
+      }
+
+      document.getElementById('active-worker-card').classList.toggle('hidden', !isConfirmed);
+      if (isConfirmed) {
+        document.getElementById('active-worker-name').textContent = isWorker ? (visibleJob.employerName || 'นายจ้าง') : (visibleJob.workerName || 'สมชาย ใจดี');
+        document.getElementById('active-job-subtitle').textContent = STATUS_STEPS[visibleJob.stepIndex || 0];
+        document.getElementById('active-worker-avatar').src = makeAvatarSvg(isWorker ? '#3b82f6' : '#10b981', '#ffffff', isWorker ? 'E' : 'W');
+        const phone = isWorker ? (visibleJob.employerPhone || '0812345678') : (visibleJob.workerPhone || '0898765432');
+        document.getElementById('btn-call-partner').href = `tel:${phone}`;
+        document.getElementById('btn-cancel-job').classList.toggle('hidden', isWorker);
+      }
+
+      const stepBadgeEl = document.getElementById('active-step-badge');
+      stepBadgeEl.textContent = isOpen ? 'กำลังรอทีมรับงาน' : isPending ? 'รอนายจ้างยืนยัน' : STATUS_STEPS[visibleJob.stepIndex || 0];
+
+      document.getElementById('vertical-stepper').innerHTML = STATUS_STEPS.map((label, idx) => {
+        const done = isConfirmed && idx < (visibleJob.stepIndex || 0);
+        const cur = isConfirmed && idx === (visibleJob.stepIndex || 0);
+        const dotCls = done ? 'bg-emerald-500 border-emerald-400' : cur ? 'bg-blue-500 border-white animate-pulse' : 'bg-[#1a1e26] border-white/20';
+        const txtCls = done ? 'text-emerald-400' : cur ? 'text-white font-bold' : 'text-slate-500';
+        return `<div class="flex items-center gap-3"><span class="w-3 h-3 rounded-full border-2 ${dotCls} shrink-0"></span><span class="text-xs ${txtCls}">${label}</span></div>`;
+      }).join('');
+
+      const advBtn = document.getElementById('btn-advance-step');
+      advBtn.textContent = (visibleJob.stepIndex || 0) >= STATUS_STEPS.length - 1 ? 'กดจบงาน ✓' : 'อัปเดตสถานะถัดไป →';
+      advBtn.classList.toggle('hidden', !(isWorker && isConfirmed));
+      document.getElementById('worker-pending-hint').classList.toggle('hidden', !(isWorker && isPending));
+      document.getElementById('employer-step-hint').classList.toggle('hidden', !(!isWorker && isConfirmed));
+
+      document.getElementById('active-job-summary').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">สถานที่:</span><span class="text-white text-right">${visibleJob.location}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">รถ/สินค้า:</span><span class="text-white">${visibleJob.containerSize} • ${visibleJob.cargoType}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">จำนวนคนยก:</span><span class="text-white">${visibleJob.crewCount} คน</span></div>
+        ${visibleJob.extraDetails ? `<div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">รายละเอียดเพิ่มเติม:</span><span class="text-white text-right">${visibleJob.extraDetails}</span></div>` : ''}
+        <div class="flex justify-between"><span class="text-slate-400">ค่าจ้างผู้นำทีม:</span><span class="text-white">${Number(visibleJob.leaderWage ?? LABOR_FEE_PER_PERSON).toLocaleString('th-TH')} บ./คน</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">ค่าจ้างทีมงาน:</span><span class="text-white">${Number(visibleJob.workerWage ?? LABOR_FEE_PER_PERSON).toLocaleString('th-TH')} บ./คน</span></div>
+        <div class="flex justify-between pt-2 border-t border-white/10 font-bold text-emerald-400"><span>รวมยอดสุทธิ:</span><span>${Number(visibleJob.fee || 0).toLocaleString('th-TH')} บาท</span></div>
+      `;
+    }
+
+    function setOpenJobsFilter(filter) {
+      state.openJobsFilter = filter;
+      ['all', 'instant', 'advance'].forEach((f) => {
+        const el = document.getElementById(`filter-pill-${f}`);
+        if (!el) return;
+        if (f === filter) {
+          el.className = 'px-3 py-1 rounded-full border border-emerald-500 bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold whitespace-nowrap transition';
+        } else {
+          el.className = 'px-3 py-1 rounded-full border border-white/10 bg-[#1a1e26] text-slate-400 text-[11px] font-medium whitespace-nowrap transition';
+        }
+      });
+      renderOpenJobs();
+    }
+
+    function setOpenJobsSearch(val) {
+      state.openJobsSearch = (val || '').trim().toLowerCase();
+      renderOpenJobs();
+    }
+
+    function renderOpenJobs() {
+      const listEl = document.getElementById('open-jobs-list');
+      const countEl = document.getElementById('open-jobs-count');
+
+      const filtered = state.openJobs.filter((j) => {
+        if (state.openJobsFilter !== 'all' && j.bookingMode !== state.openJobsFilter) return false;
+        if (state.openJobsSearch) {
+          const hay = `${j.code || ''} ${j.location || ''} ${j.cargoType || ''} ${j.containerSize || ''}`.toLowerCase();
+          if (!hay.includes(state.openJobsSearch)) return false;
+        }
+        return true;
+      });
+
+      countEl.textContent = `${filtered.length} งาน`;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-4 bg-[#13161c] border border-white/10 rounded-2xl">ไม่พบงานที่ตรงกับเงื่อนไข</p>`;
+        return;
+      }
+      const hasConfirmed = state.activeJob && state.activeJob.status !== 'open';
+      listEl.innerHTML = filtered.map((j) => `
+        <div onclick="openJobDetailModalById('${j.id}', 'open')" class="cursor-pointer bg-[#13161c] hover:border-emerald-500/40 border border-white/10 rounded-2xl p-3.5 space-y-2.5 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-white">${j.code}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full ${j.bookingMode === 'instant' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-blue-500/15 text-blue-300 border border-blue-500/30'}">${j.bookingMode === 'instant' ? 'เรียกด่วน' : 'นัดล่วงหน้า'}</span>
+              </div>
+              <div class="text-xs text-slate-200 truncate mt-1">${j.location}</div>
+              <div class="text-[10px] text-slate-400">${j.containerSize} • ${j.cargoType} • ${j.crewCount} คน</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-extrabold text-emerald-400">${Number(j.fee || 0).toLocaleString('th-TH')} บ.</div>
+              <div class="text-[10px] text-blue-400 mt-0.5">ดูรายละเอียด →</div>
+            </div>
+          </div>
+          ${hasConfirmed
+            ? `<button type="button" disabled onclick="event.stopPropagation()" class="w-full py-2 rounded-xl bg-[#1a1e26] border border-white/10 text-slate-500 text-xs font-semibold cursor-not-allowed">คุณมีงานที่กำลังดำเนินการอยู่</button>`
+            : `<button type="button" onclick="event.stopPropagation(); claimJob('${j.id}')" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0b0d11] text-xs font-bold transition">กดรับงานนี้เลย</button>`}
+        </div>
+      `).join('');
+    }
+
+    function claimJob(jobId) {
+      const target = state.openJobs.find((j) => j.id === jobId);
+      if (!target) return;
+      const workerName = `${state.workerProfile.firstName} ${state.workerProfile.lastName}`.trim();
+      state.activeJob = {
+        ...target,
+        status: 'pending_confirmation',
+        pendingWorkerName: workerName,
+        pendingWorkerPhone: state.workerProfile.phone
+      };
+      state.openJobs = state.openJobs.filter((j) => j.id !== jobId);
+      renderActiveJob();
+      renderOpenJobs();
+      showNotifBanner('ส่งคำขอรับงานแล้ว!', `งาน ${target.code} รอนายจ้างยืนยัน (ลองสลับเป็น "นายจ้าง" เพื่อยืนยัน)`, '🤝');
+    }
+
+    function confirmPendingWorker() {
+      if (!state.activeJob) return;
+      state.activeJob.status = 'claimed';
+      state.activeJob.workerName = state.activeJob.pendingWorkerName || 'สมชาย ใจดี';
+      state.activeJob.workerPhone = state.activeJob.pendingWorkerPhone || '089-876-5432';
+      state.activeJob.stepIndex = 0;
+      renderActiveJob();
+      showNotifBanner('ยืนยันทีมเรียบร้อย!', `ทีม ${state.activeJob.workerName} เริ่มงานแล้ว`, '✅');
+    }
+
+    function rejectPendingWorker() {
+      if (!state.activeJob) return;
+      const reopened = { ...state.activeJob, status: 'open', pendingWorkerName: '', workerName: '' };
+      state.openJobs.unshift(reopened);
+      state.activeJob = reopened;
+      renderActiveJob();
+      renderOpenJobs();
+      playNotifySound();
+      showToast('ปฏิเสธคำขอแล้ว งานถูกเปิดรับใหม่');
+    }
+
+    function advanceJobStep() {
+      if (!state.activeJob || state.activeJob.status !== 'claimed') return;
+      const nextStep = (state.activeJob.stepIndex || 0) + 1;
+      if (nextStep >= STATUS_STEPS.length) {
+        // Complete job
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.';
+        const finished = {
+          ...state.activeJob,
+          status: 'completed',
+          stepIndex: STATUS_STEPS.length - 1,
+          completedDateStr: dateStr,
+          reviewed: false
+        };
+        state.history.unshift(finished);
+        state.activeJob = null;
+        state.pendingReviewJob = finished;
+        state.autoOpenReviewModal = true;
+        renderActiveJob();
+        renderHistory();
+        updateDynamicStats();
+        updatePendingReviewBanner();
+        if (state.role === 'employer') {
+          state.autoOpenReviewModal = false;
+          openEmployerReviewModal();
+        }
+        showNotifBanner('เสร็จสิ้นงานแล้ว!', `งาน ${finished.code} ระบบส่งหน้าต่างรีวิวให้นายจ้างแล้ว`, '🎉');
+        showToast('เสร็จสิ้นงานแล้ว! ระบบส่งหน้าต่างรีวิวให้นายจ้างแล้ว');
+      } else {
+        state.activeJob.stepIndex = nextStep;
+        renderActiveJob();
+        showNotifBanner('อัปเดตสถานะงาน', STATUS_STEPS[nextStep], '🚚');
+      }
+    }
+
+    // ==================== CANCEL MODAL ====================
+    function openCancelModal() { document.getElementById('cancel-modal').classList.remove('hidden'); }
+    function closeCancelModal() { document.getElementById('cancel-modal').classList.add('hidden'); }
+    function confirmCancelActiveJob() {
+      closeCancelModal();
+      state.activeJob = null;
+      renderActiveJob();
+      renderOpenJobs();
+      showToast('ยกเลิกงานเรียบร้อยแล้ว');
+    }
+
+    // ==================== JOB DETAIL MODAL ====================
+    function openJobDetailModalById(jobId, source) {
+      const list = source === 'history' ? state.history : state.openJobs;
+      const job = list.find((j) => j.id === jobId);
+      if (job) openJobDetailModal(job);
+    }
+
+    function openJobDetailModal(job) {
+      if (!job) return;
+      document.getElementById('jd-code').textContent = job.code || 'KY-00000';
+      document.getElementById('jd-mode').textContent = job.bookingMode === 'instant'
+        ? 'เรียกด่วน'
+        : `นัดล่วงหน้า ${job.scheduleDate || ''} ${job.scheduleTime || ''}`.trim();
+
+      const dress = Array.isArray(job.dressCodeItems) && job.dressCodeItems.length
+        ? job.dressCodeItems.map((d) => `<span class="px-2 py-0.5 rounded-lg bg-[#1a1e26] border border-white/10 text-[10px] text-slate-200">${d}</span>`).join('')
+        : `<span class="text-slate-500 text-[11px]">ไม่ระบุ</span>`;
+
+      const support = [];
+      if (job.provideFood) support.push('เลี้ยงอาหาร');
+      if (job.provideWater) support.push('เลี้ยงเครื่องดื่ม');
+
+      document.getElementById('jd-body').innerHTML = `
+        <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-3 space-y-1.5">
+          <div class="text-[10px] text-slate-400">สถานที่รับงาน</div>
+          <div class="text-xs font-semibold text-white">${job.location || '-'}</div>
+          ${job.gpsLink ? `<a href="${job.gpsLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-1 px-3 py-1.5 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[11px] font-semibold">📍 เปิดใน Google Maps</a>` : ''}
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">ขนาดตู้ / รถ</div>
+            <div class="text-xs font-semibold text-white mt-0.5">${job.containerSize || '-'}</div>
+          </div>
+          <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">ประเภทสินค้า</div>
+            <div class="text-xs font-semibold text-white mt-0.5">${job.cargoType || '-'}</div>
+          </div>
+          <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">น้ำหนักต่อชิ้น / ตู้</div>
+            <div class="text-xs font-semibold text-white mt-0.5">${job.weightPerUnit || '-'} / ${job.weightPerContainer || '-'} kg</div>
+          </div>
+          <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">วัสดุสินค้า</div>
+            <div class="text-xs font-semibold text-white mt-0.5">${job.cargoMaterial || '-'}</div>
+          </div>
+        </div>
+        <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-3 space-y-1.5">
+          <div class="text-[10px] text-slate-400">การสนับสนุนจากนายจ้าง</div>
+          <div class="text-xs text-white">${support.length ? support.join(' • ') : 'ไม่ระบุ'}</div>
+        </div>
+        ${job.extraDetails ? `
+        <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-3 space-y-1.5">
+          <div class="text-[10px] text-slate-400">รายละเอียดเพิ่มเติม</div>
+          <div class="text-xs text-white whitespace-pre-line">${job.extraDetails}</div>
+        </div>` : ''}
+        <div class="bg-[#1a1e26] border border-white/10 rounded-xl p-3 space-y-2">
+          <div class="text-[10px] text-slate-400">สิ่งที่ต้องเตรียม / การแต่งกาย</div>
+          <div class="flex flex-wrap gap-1.5">${dress}</div>
+        </div>
+        <div class="bg-[#1a1e26] border border-emerald-500/30 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] text-slate-400">จำนวนคนยก</div>
+            <div class="text-xs font-bold text-white">${job.crewCount || 0} คน</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">ยอดรวมสุทธิ</div>
+            <div class="text-sm font-extrabold text-emerald-400">${Number(job.fee || 0).toLocaleString('th-TH')} บาท</div>
+          </div>
+        </div>
+      `;
+
+      const footer = document.getElementById('jd-footer');
+      const hasConfirmed = state.activeJob && state.activeJob.status !== 'open';
+      if (state.role === 'worker' && job.status === 'open' && !hasConfirmed) {
+        footer.innerHTML = `<button type="button" onclick="closeJobDetailModal(); claimJob('${job.id}')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0b0d11] text-xs font-bold transition">กดรับงานนี้เลย</button>`;
+      } else {
+        footer.innerHTML = `<button type="button" onclick="closeJobDetailModal()" class="w-full py-2.5 rounded-xl bg-[#1a1e26] border border-white/15 text-white text-xs font-semibold">ปิดหน้าต่าง</button>`;
+      }
+
+      document.getElementById('job-detail-modal').classList.remove('hidden');
+    }
+    function closeJobDetailModal() { document.getElementById('job-detail-modal').classList.add('hidden'); }
+
+    // ==================== RECEIPT MODAL ====================
+    function openReceiptModalById(jobId) {
+      const h = state.history.find((j) => j.id === jobId);
+      if (!h) return;
+      document.getElementById('rc-code').textContent = h.code || 'KY-00000';
+      document.getElementById('rc-date').textContent = h.completedDateStr || '-';
+      document.getElementById('rc-details').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">นายจ้าง:</span><span class="text-white font-medium">${h.employerName || '-'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">หัวหน้าทีมคนยก:</span><span class="text-white font-medium">${h.workerName || '-'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">สถานที่:</span><span class="text-white text-right max-w-[60%]">${h.location || '-'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">รายละเอียด:</span><span class="text-white">${h.containerSize || '-'} • ${h.cargoType || '-'} (${h.crewCount || 0} คน)</span></div>
+      `;
+      const workerCount = Math.max(0, (h.crewCount || 0) - 1);
+      document.getElementById('rc-fees').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">ค่าจ้างผู้นำทีม (1 คน):</span><span class="text-white">${Number(h.leaderWage ?? LABOR_FEE_PER_PERSON).toLocaleString('th-TH')} บ.</span></div>
+        ${workerCount > 0 ? `<div class="flex justify-between"><span class="text-slate-400">ค่าจ้างทีมงาน (${workerCount} คน x ${Number(h.workerWage ?? LABOR_FEE_PER_PERSON).toLocaleString('th-TH')} บ.):</span><span class="text-white">${(workerCount * Number(h.workerWage ?? LABOR_FEE_PER_PERSON)).toLocaleString('th-TH')} บ.</span></div>` : ''}
+        <div class="flex justify-between"><span class="text-slate-400">ค่าแพลตฟอร์ม:</span><span class="text-white">${Number(h.platformFee || 0).toLocaleString('th-TH')} บ.</span></div>
+        <div class="flex justify-between pt-2 border-t border-white/10 font-bold text-sm"><span class="text-white">รวมยอดสุทธิ</span><span class="text-emerald-400">${Number(h.fee || 0).toLocaleString('th-TH')} บาท</span></div>
+      `;
+      const tax = state.employerProfile.taxInfo || {};
+      document.getElementById('rc-tax').innerHTML = tax.company || tax.taxId
+        ? `<div class="font-semibold text-slate-300">ข้อมูลใบกำกับภาษี</div><div>${tax.company || ''} ${tax.taxId ? `(${tax.taxId})` : ''}</div><div>${tax.address || ''}</div>`
+        : `<div>หมายเหตุ: เอกสารนี้สร้างโดยระบบ KONYOK</div>`;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+    function closeReceiptModal() { document.getElementById('receipt-modal').classList.add('hidden'); }
+
+    // ==================== IN-APP CHAT ====================
+    function setChatSenderRole(role) {
+      state.chatSenderRole = role;
+      const empBtn = document.getElementById('chat-sender-employer');
+      const wrkBtn = document.getElementById('chat-sender-worker');
+      if (role === 'employer') {
+        empBtn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-blue-600/25 border border-blue-500 text-blue-300 transition';
+        wrkBtn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-medium bg-[#1a1e26] border border-white/10 text-slate-400 hover:text-white transition';
+      } else {
+        wrkBtn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/25 border border-emerald-500 text-emerald-300 transition';
+        empBtn.className = 'px-2.5 py-1 rounded-lg text-[10px] font-medium bg-[#1a1e26] border border-white/10 text-slate-400 hover:text-white transition';
+      }
+      const input = document.getElementById('chat-input');
+      if (input) {
+        input.placeholder = role === 'employer' ? 'พิมพ์ข้อความในนามนายจ้าง...' : 'พิมพ์ข้อความในนามคนยก...';
+      }
+    }
+
+    function openChatModal() {
+      if (!state.activeJob) return;
+      state.chatOpen = true;
+      state.chatUnread = false;
+      setChatSenderRole(state.role);
+      document.getElementById('chat-unread-badge').classList.add('hidden');
+      document.getElementById('chat-modal').classList.remove('hidden');
+      document.getElementById('chat-partner-name').textContent = state.role === 'worker' ? state.activeJob.employerName : state.activeJob.workerName;
+      document.getElementById('chat-job-code').textContent = state.activeJob.code || '';
+      renderChatMessages();
+    }
+    function closeChatModal() {
+      state.chatOpen = false;
+      document.getElementById('chat-modal').classList.add('hidden');
+    }
+
+    function getCurrentChatTime() {
+      return new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function sendQuickReply(text) {
+      const senderRole = state.chatSenderRole || state.role;
+      state.chatMessages.push({
+        senderRole,
+        senderName: senderRole === 'worker' ? `${state.workerProfile.firstName} ${state.workerProfile.lastName}`.trim() : (state.employerProfile.company || state.employerProfile.firstName),
+        type: 'text',
+        text,
+        time: getCurrentChatTime()
+      });
+      renderChatMessages();
+      playNotifySound();
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendQuickReply(text);
+    }
+
+    function sendChatGpsLocation() {
+      const senderRole = state.chatSenderRole || state.role;
+      const link = state.activeJob?.gpsLink || state.gpsLink || 'https://maps.google.com/?q=13.6499,100.6844';
+      state.chatMessages.push({
+        senderRole,
+        senderName: senderRole === 'worker' ? `${state.workerProfile.firstName} ${state.workerProfile.lastName}`.trim() : (state.employerProfile.company || state.employerProfile.firstName),
+        type: 'gps',
+        gpsLink: link,
+        text: state.activeJob?.location || 'พิกัดหน้างาน Google Maps',
+        time: getCurrentChatTime()
+      });
+      renderChatMessages();
+      playNotifySound();
+      showToast('ส่งพิกัด GPS ในแชทแล้ว');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages');
+      if (!state.chatMessages.length) {
+        box.innerHTML = `<div class="text-center text-[11px] text-slate-500 py-8">ยังไม่มีข้อความ</div>`;
+        return;
+      }
+      box.innerHTML = state.chatMessages.map((m) => {
+        const isEmployer = m.senderRole === 'employer';
+        const content = m.type === 'gps' && m.gpsLink
+          ? `<a href="${m.gpsLink}" target="_blank" rel="noopener" class="underline font-semibold">📍 ${m.text}</a>`
+          : m.text;
+        const timeStr = m.time || '10:30';
+        if (isEmployer) {
+          return `
+            <div class="flex flex-col items-start gap-1">
+              <div class="flex items-center gap-1.5 px-1">
+                <span class="px-1.5 py-0.5 rounded bg-blue-500/20 border border-blue-500/40 text-[9px] font-bold text-blue-300">นายจ้าง</span>
+                <span class="text-[10px] text-slate-400 truncate max-w-[160px]">${m.senderName || 'นายจ้าง'}</span>
+              </div>
+              <div class="flex items-end gap-1.5 max-w-[82%]">
+                <div class="bg-blue-600 text-white font-medium rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs shadow-md shadow-blue-900/30">${content}</div>
+                <span class="text-[9px] text-slate-500 shrink-0">${timeStr}</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex flex-col items-end gap-1">
+            <div class="flex items-center gap-1.5 px-1">
+              <span class="text-[10px] text-slate-400 truncate max-w-[160px]">${m.senderName || 'คนยก'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-bold text-emerald-300">คนยก</span>
+            </div>
+            <div class="flex items-end gap-1.5 max-w-[82%]">
+              <span class="text-[9px] text-slate-500 shrink-0">${timeStr}</span>
+              <div class="bg-emerald-500 text-[#0b0d11] font-medium rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs shadow-md shadow-emerald-900/30">${content}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ==================== HISTORY & REVIEWS ====================
+    function renderHistory() {
+      const el = document.getElementById('history-list');
+      if (!state.history.length) {
+        el.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-8 bg-[#13161c] border border-white/10 rounded-2xl">ยังไม่มีงานที่เสร็จสิ้นแล้ว</p>`;
+        return;
+      }
+      el.innerHTML = state.history.map((h) => `
+        <div class="bg-[#13161c] border border-white/10 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">${h.code}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">✓ เสร็จสิ้น</span>
+              </div>
+              <div class="text-xs text-slate-200 truncate mt-1">${h.location}</div>
+            </div>
+            <div class="text-sm font-extrabold text-emerald-400 shrink-0">${Number(h.fee || 0).toLocaleString('th-TH')} บ.</div>
+          </div>
+          <div class="pt-2 border-t border-white/10 text-[11px] text-slate-400 flex justify-between">
+            <span>${h.containerSize} • ${h.cargoType} • ${h.crewCount} คน</span>
+            <span>${h.workerName || ''}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openJobDetailModalById('${h.id}', 'history')" class="py-1.5 rounded-xl bg-[#1a1e26] hover:bg-[#252a35] border border-white/10 text-slate-200 text-[11px] font-medium transition">รายละเอียดงาน</button>
+            <button type="button" onclick="openReceiptModalById('${h.id}')" class="py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 text-[11px] font-semibold transition">ดูใบสรุปงาน</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReviews() {
+      const avg = state.reviews.length
+        ? (state.reviews.reduce((s, r) => s + Number(r.rating || 5), 0) / state.reviews.length).toFixed(1)
+        : '0.0';
+      document.getElementById('stat-avg-pill').textContent = avg;
+      document.getElementById('stat-avg-big').textContent = avg;
+      document.getElementById('reviews-list').innerHTML = state.reviews.map((r) => `
+        <div class="p-3 rounded-xl bg-[#1a1e26] border border-white/10 space-y-1">
+          <div class="flex justify-between text-xs"><span class="font-bold text-white">${r.employerName}</span><span class="text-yellow-400">${'★'.repeat(r.rating || 5)}</span></div>
+          <p class="text-xs text-slate-300">${r.comment}</p>
+        </div>
+      `).join('');
+    }
+
+    function updatePendingReviewBanner() {
+      const unreviewed = state.pendingReviewJob && !state.pendingReviewJob.reviewed
+        ? state.pendingReviewJob
+        : state.history.find((h) => !h.reviewed) || null;
+      state.pendingReviewJob = unreviewed;
+      const show = state.role === 'employer' && !!unreviewed;
+      document.getElementById('pending-review-banner').classList.toggle('hidden', !show);
+      if (show) document.getElementById('banner-review-code').textContent = unreviewed.code || '';
+    }
+
+    function setModalReviewStars(n) {
+      state.modalReviewStars = n;
+      document.querySelectorAll('.modal-review-star').forEach((b, i) => {
+        b.classList.toggle('text-yellow-400', i < n);
+        b.classList.toggle('text-slate-600', i >= n);
+      });
+    }
+
+    function openEmployerReviewModal() {
+      const unreviewed = state.pendingReviewJob && !state.pendingReviewJob.reviewed
+        ? state.pendingReviewJob
+        : state.history.find((h) => !h.reviewed);
+      if (!unreviewed) return;
+      state.pendingReviewJob = unreviewed;
+      document.getElementById('modal-review-job-code').textContent = unreviewed.code || '';
+      document.getElementById('modal-review-worker-name').textContent = unreviewed.workerName || 'สมชาย ใจดี';
+      document.getElementById('modal-review-comment').value = '';
+      setModalReviewStars(5);
+      document.getElementById('employer-review-modal').classList.remove('hidden');
+    }
+    function dismissEmployerReviewModal() { document.getElementById('employer-review-modal').classList.add('hidden'); }
+
+    function submitEmployerModalReview() {
+      const unreviewed = state.pendingReviewJob && !state.pendingReviewJob.reviewed
+        ? state.pendingReviewJob
+        : state.history.find((h) => !h.reviewed);
+      if (!unreviewed) return;
+      const comment = document.getElementById('modal-review-comment').value.trim() || 'ทำงานดีมากครับ';
+      state.reviews.unshift({
+        employerName: state.employerProfile.company || state.employerProfile.firstName,
+        rating: state.modalReviewStars,
+        comment
+      });
+      unreviewed.reviewed = true;
+      state.pendingReviewJob = null;
+      state.autoOpenReviewModal = false;
+      document.getElementById('employer-review-modal').classList.add('hidden');
+      renderReviews();
+      updatePendingReviewBanner();
+      showToast('ขอบคุณสำหรับรีวิว!');
+    }
+
+    // ==================== PROFILES ====================
+    function renderProfiles() {
+      const isWorker = state.role === 'worker';
+      document.getElementById('profile-worker-view').classList.toggle('hidden', !isWorker);
+      document.getElementById('profile-employer-view').classList.toggle('hidden', isWorker);
+
+      document.getElementById('worker-first-name').value = state.workerProfile.firstName;
+      document.getElementById('worker-last-name').value = state.workerProfile.lastName;
+      document.getElementById('worker-phone').value = state.workerProfile.phone;
+      document.getElementById('worker-avatar').src = state.workerProfile.photoUrl || makeAvatarSvg('#10b981', '#0b0d11', 'W');
+      renderCrewRoster();
+
+      document.getElementById('emp-first-name').value = state.employerProfile.firstName;
+      document.getElementById('emp-last-name').value = state.employerProfile.lastName;
+      document.getElementById('emp-company').value = state.employerProfile.company;
+      document.getElementById('emp-phone').value = state.employerProfile.phone;
+      document.getElementById('employer-avatar').src = state.employerProfile.photoUrl || makeAvatarSvg('#3b82f6', '#ffffff', 'E');
+      document.getElementById('tax-company').value = state.employerProfile.taxInfo?.company || '';
+      document.getElementById('tax-id').value = state.employerProfile.taxInfo?.taxId || '';
+      document.getElementById('tax-address').value = state.employerProfile.taxInfo?.address || '';
+      renderSavedLocations();
+    }
+
+    function saveWorkerProfile() {
+      state.workerProfile.firstName = document.getElementById('worker-first-name').value.trim();
+      state.workerProfile.lastName = document.getElementById('worker-last-name').value.trim();
+      state.workerProfile.phone = document.getElementById('worker-phone').value.trim();
+    }
+
+    function saveEmployerProfile() {
+      state.employerProfile.firstName = document.getElementById('emp-first-name').value.trim();
+      state.employerProfile.lastName = document.getElementById('emp-last-name').value.trim();
+      state.employerProfile.company = document.getElementById('emp-company').value.trim();
+      state.employerProfile.phone = document.getElementById('emp-phone').value.trim();
+    }
+
+    function saveTaxInfo() {
+      state.employerProfile.taxInfo = {
+        company: document.getElementById('tax-company').value.trim(),
+        taxId: document.getElementById('tax-id').value.trim(),
+        address: document.getElementById('tax-address').value.trim()
+      };
+      showToast('บันทึกข้อมูลใบกำกับภาษีแล้ว');
+    }
+
+    function uploadProfilePhoto(type, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        if (type === 'worker') {
+          state.workerProfile.photoUrl = dataUrl;
+          const imgEl = document.getElementById('worker-avatar');
+          if (imgEl) imgEl.src = dataUrl;
+          showToast('อัปเดตรูปโปรไฟล์หัวหน้าทีมแล้ว');
+        } else {
+          state.employerProfile.photoUrl = dataUrl;
+          const imgEl = document.getElementById('employer-avatar');
+          if (imgEl) imgEl.src = dataUrl;
+          showToast('อัปเดตรูปโปรไฟล์นายจ้างแล้ว');
+        }
+      };
+      reader.onerror = function() {
+        showToast('ไม่สามารถอ่านไฟล์รูปภาพได้');
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function uploadCrewPhoto(idx, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        if (state.workerProfile.crewMembers[idx]) {
+          state.workerProfile.crewMembers[idx].photoUrl = dataUrl;
+        }
+        const imgEl = document.getElementById(`crew-avatar-${idx}`);
+        if (imgEl) imgEl.src = dataUrl;
+        showToast(`อัปเดตรูปสมาชิกคนที่ ${idx + 1} แล้ว`);
+      };
+      reader.onerror = function() {
+        showToast('ไม่สามารถอ่านไฟล์รูปภาพได้');
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function renderCrewRoster() {
+      document.getElementById('crew-grid').innerHTML = state.workerProfile.crewMembers.map((m, idx) => {
+        const initials = (m.firstName?.[0] || `C${idx + 1}`).toUpperCase();
+        const avatarSrc = m.photoUrl || makeAvatarSvg('#1e293b', '#10b981', initials);
+        return `
+        <div class="p-2.5 rounded-xl bg-[#1a1e26] border border-white/10 flex flex-col items-center gap-1.5">
+          <div class="text-[10px] text-slate-400">คนที่ ${idx + 1}</div>
+          <div class="relative shrink-0 group w-12 h-12" title="แตะเพื่อเปลี่ยนรูปสมาชิกคนที่ ${idx + 1}">
+            <img id="crew-avatar-${idx}" src="${avatarSrc}" alt="สมาชิกคนที่ ${idx + 1}" class="w-12 h-12 rounded-xl object-cover border border-white/15 bg-[#0f1115] pointer-events-none" />
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-[#0b0d11] text-[10px] font-extrabold flex items-center justify-center border-2 border-[#1a1e26] shadow pointer-events-none group-hover:scale-105 transition">+</span>
+            <input type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" onchange="uploadCrewPhoto(${idx}, this)" />
+          </div>
+          <input type="text" value="${m.firstName}" onblur="state.workerProfile.crewMembers[${idx}].firstName = this.value.trim()"
+            class="w-full bg-[#0f1115] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white text-center focus:outline-none" />
+          <input type="text" value="${m.lastName}" onblur="state.workerProfile.crewMembers[${idx}].lastName = this.value.trim()"
+            class="w-full bg-[#0f1115] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white text-center focus:outline-none" />
+        </div>`;
+      }).join('');
+    }
+
+    function renderSavedLocations() {
+      const el = document.getElementById('saved-locations-list');
+      const locs = state.employerProfile.savedLocations;
+      if (!locs.length) {
+        el.innerHTML = `<p class="text-[11px] text-slate-500">ยังไม่มีสถานที่ที่บันทึกไว้</p>`;
+        return;
+      }
+      el.innerHTML = locs.map((l, i) => `
+        <div class="p-2.5 rounded-xl bg-[#1a1e26] border border-white/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">${l.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">${l.gps || '-'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="useSavedLocation(${i})" class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-[10px] font-semibold">ใช้จุดนี้</button>
+            <button type="button" onclick="deleteSavedLocation(${i})" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-400 text-[10px]">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSavedLocation() {
+      const name = document.getElementById('new-loc-name').value.trim();
+      const gps = document.getElementById('new-loc-gps').value.trim();
+      if (!name) return showToast('กรุณากรอกชื่อสถานที่');
+      state.employerProfile.savedLocations.unshift({ name, gps });
+      document.getElementById('new-loc-name').value = '';
+      document.getElementById('new-loc-gps').value = '';
+      renderSavedLocations();
+      showToast('บันทึกสถานที่เรียบร้อย');
+    }
+
+    function deleteSavedLocation(idx) {
+      state.employerProfile.savedLocations.splice(idx, 1);
+      renderSavedLocations();
+    }
+
+    function useSavedLocation(idx) {
+      const loc = state.employerProfile.savedLocations[idx];
+      if (!loc) return;
+      state.landmark = loc.name;
+      state.gpsLink = loc.gps || '';
+      document.getElementById('input-landmark').value = loc.name;
+      document.getElementById('gps-link-input').value = loc.gps || '';
+      document.getElementById('map-pickup-label').textContent = loc.name;
+      switchTab('book');
+      showToast(`เลือกจุดรับงาน "${loc.name}" แล้ว`);
+    }
+
+    function updateDynamicStats() {
+      const count = state.history.length;
+      const total = state.history.reduce((s, h) => s + Number(h.fee || 0), 0);
+      document.getElementById('worker-stat-jobs').textContent = count.toLocaleString('th-TH');
+      document.getElementById('worker-stat-earn').textContent = total.toLocaleString('th-TH');
+      document.getElementById('emp-stat-jobs').textContent = count.toLocaleString('th-TH');
+      document.getElementById('emp-stat-spend').textContent = total.toLocaleString('th-TH');
+    }
+
+    // ==================== ADMIN CONTACT ====================
+    window.openAdminContactModal = function() {
+      const modal = document.getElementById('admin-contact-modal');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeAdminContactModal = function() {
+      const modal = document.getElementById('admin-contact-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.sendAdminMessage = function() {
+      const input = document.getElementById('admin-msg-input');
+      if (!input) return;
+      const msg = input.value.trim();
+      if (!msg) {
+        showToast('กรุณากรอกข้อความก่อนส่งถึงแอดมิน');
+        return;
+      }
+      input.value = '';
+      window.closeAdminContactModal();
+      showNotifBanner('ส่งข้อความสำเร็จ!', 'แอดมินได้รับข้อความของคุณแล้ว จะติดต่อกลับโดยเร็วที่สุด', '🎧');
+    };
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyRoleLayout();
+      renderProfiles();
+      renderReviews();
+      renderOpenJobs();
+      renderHistory();
+      updateDynamicStats();
+      setCrewCount(4);
+      setBookingMode('instant');
+      switchTab('book');
+    });
+  </script>
+</body>
+</html>
